@@ -50,6 +50,10 @@ def with_venue(df: pd.DataFrame | None = None) -> pd.DataFrame:
     if not matches_path.exists():
         return df
     matches = pd.read_csv(matches_path)[["match_id", "venue"]]
+    # var_errors.csv uses text IDs (e.g. "iran_egypt_group") while the API pull
+    # uses integers, so compare both as strings rather than failing the merge.
+    matches["match_id"] = matches["match_id"].astype(str)
+    df = df.assign(match_id=df["match_id"].astype(str))
     return df.merge(matches, on="match_id", how="left")
 
 
