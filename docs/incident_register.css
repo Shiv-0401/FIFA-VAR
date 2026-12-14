@@ -154,12 +154,21 @@ td {
   vertical-align: top;
 }
 
-tbody tr {
+/* One <tbody> per incident: the register row plus its NIST detail row. */
+.incident:nth-of-type(odd) td {
   background: var(--panel);
 }
 
-tbody tr:nth-child(even) {
+.incident:nth-of-type(even) td {
   background: var(--screen);
+}
+
+.incident__row td {
+  border-bottom: 0;
+}
+
+.incident__detail td {
+  padding-top: 0;
 }
 
 .col-case {
@@ -167,32 +176,92 @@ tbody tr:nth-child(even) {
   color: var(--text);
 }
 
-.col-min {
-  white-space: nowrap;
-}
-
 .match {
   display: block;
   font-weight: 500;
 }
 
-.date,
-.failure {
+.date {
   display: block;
   color: var(--muted);
 }
 
-.nist {
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-
-.failure {
-  font-size: 0.95rem;
-}
-
 .col-summary {
   min-width: 18rem;
+}
+
+/* ---- NIST AI RMF detail --------------------------------------------- */
+
+.nist summary {
+  display: inline-block;
+  padding: 0.15rem 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.nist summary::-webkit-details-marker {
+  display: none;
+}
+
+.nist summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.1em;
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.nist[open] summary::before {
+  content: "\2212";
+}
+
+.nist summary:hover {
+  color: var(--text);
+}
+
+.nist summary:focus-visible {
+  outline: 2px solid var(--broadcast);
+  outline-offset: 3px;
+}
+
+.nist__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0.6rem 0 0.25rem;
+}
+
+.nist__item {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--grid);
+}
+
+.nist__fn {
+  color: var(--broadcast);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.nist__item dd {
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+}
+
+.nist__empty {
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ---- Severity chip: a small referee card plus its label ------------- */
@@ -273,20 +342,31 @@ tbody tr:nth-child(even) {
     display: block;
   }
 
-  tbody tr,
-  tbody tr:nth-child(even) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.35rem 1rem;
+  /* Each incident becomes one stacked replay card. */
+  .incident {
     margin-bottom: 0.75rem;
     padding: 0.9rem 1rem;
     background: var(--panel);
     border: 1px solid var(--grid);
   }
 
-  td {
+  .incident:nth-of-type(odd) td,
+  .incident:nth-of-type(even) td {
     padding: 0;
     border: 0;
+    background: transparent;
+  }
+
+  .incident__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+  }
+
+  .incident__detail {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--grid);
   }
 
   .col-summary {
@@ -295,23 +375,10 @@ tbody tr:nth-child(even) {
 
   .col-case { grid-column: 1; grid-row: 1; }
   .col-sev { grid-column: 2; grid-row: 1; text-align: right; }
-  .col-match { grid-column: 1; grid-row: 2; }
-  .col-min { grid-column: 2; grid-row: 2; text-align: right; }
-  .col-nist { grid-column: 1 / -1; grid-row: 3; }
-  .col-summary { grid-column: 1 / -1; grid-row: 4; padding-top: 0.25rem; }
+  .col-match { grid-column: 1 / -1; grid-row: 2; }
+  .col-summary { grid-column: 1 / -1; grid-row: 3; padding-top: 0.25rem; }
 
-  .col-nist .nist,
-  .col-nist .failure {
-    display: inline;
-  }
-
-  .col-nist .failure::before {
-    content: " / ";
-  }
-
-  .col-min::before {
-    content: "Min ";
-    color: var(--muted);
-    font-size: 0.9rem;
+  .nist__list {
+    grid-template-columns: 1fr;
   }
 }

@@ -37,8 +37,9 @@ publication.
 ## Incident register and key charts
 
 **[Open the incident register](docs/incident_register.html)**: every incident
-with its case ID, match, minute, severity card, NIST AI RMF function and a
-one-line summary (`python -m src.report` regenerates it).
+with its case ID, match, severity card and a one-line summary, plus an
+expandable detail with its MAP / MEASURE / MANAGE / GOVERN notes
+(`python -m src.report` regenerates it).
 
 ![Incident register, desktop](docs/screenshots/register_desktop.png)
 

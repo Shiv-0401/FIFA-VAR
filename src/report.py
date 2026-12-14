@@ -1,15 +1,14 @@
 """Generates docs/incident_register.html: a broadcast-style VAR incident register.
 
 Reads var_errors.csv as-is (no analysis is changed) and renders one row per
-incident with a case ID, match, minute, a referee-card severity chip, a NIST
-AI RMF function and a one-line summary. Styling lives in
-docs/incident_register.css.
+incident with a case ID, match, a referee-card severity chip and a one-line
+summary, plus an expandable detail with the incident's NIST AI RMF notes
+(MAP / MEASURE / MANAGE / GOVERN). Styling lives in docs/incident_register.css.
 
     python -m src.report
 """
 
 import html
-import re
 from datetime import date
 
 import pandas as pd
@@ -21,19 +20,12 @@ from src.visualization import severity_tier
 DOCS_DIR = PROJECT_ROOT / "docs"
 REGISTER_HTML = DOCS_DIR / "incident_register.html"
 
-# var_errors.csv carries free-text notes for all four NIST AI RMF functions
-# but no single "category". For the register, each failure_type is filed under
-# the function where that kind of failure primarily shows up.
-NIST_FUNCTION_BY_FAILURE = {
-    "false_positive": "MEASURE",        # the system's output was wrong
-    "false_negative": "MEASURE",
-    "sensor_tracking_error": "MEASURE",
-    "human_override_error": "MANAGE",   # the response to the output went wrong
-    "delayed_decision": "MANAGE",
-    "communication_failure": "MANAGE",
-    "rule_misapplication": "GOVERN",    # the rules/oversight around it failed
-    "other": "MAP",                     # context the system was deployed into
-}
+NIST_FUNCTIONS = [
+    ("MAP", "nist_map"),
+    ("MEASURE", "nist_measure"),
+    ("MANAGE", "nist_manage"),
+    ("GOVERN", "nist_govern"),
+]
 
 SUMMARY_MAX_CHARS = 120
 
@@ -41,16 +33,6 @@ SUMMARY_MAX_CHARS = 120
 def case_id(row_index: int, year: int = 2026) -> str:
     """Stable case ID from the CSV row order, e.g. VAR-2026-014."""
     return f"VAR-{year}-{row_index + 1:03d}"
-
-
-def match_minute(description: str) -> str:
-    """Minute of the incident if the description states it, else an em dash."""
-    found = re.search(r"\b(\d{1,3})(?:st|nd|rd|th)[- ]minute", description)
-    if found:
-        return f"{found.group(1)}'"
-    if re.search(r"stoppage[- ]time", description, re.IGNORECASE):
-        return "90+'"
-    return "—"
 
 
 def one_line_summary(description: str, limit: int = SUMMARY_MAX_CHARS) -> str:
@@ -75,26 +57,41 @@ def _chip(score) -> str:
     )
 
 
-def _row(case: str, r: pd.Series) -> str:
+def _note(value) -> str:
+    return "" if pd.isna(value) else str(value).strip()
+
+
+def _incident(case: str, r: pd.Series) -> str:
+    """One incident: the register row plus an expandable NIST AI RMF detail."""
     e = lambda v: html.escape(str(v))  # noqa: E731
-    failure = str(r["failure_type"])
-    nist = NIST_FUNCTION_BY_FAILURE.get(failure, "MAP")
-    minute = match_minute(str(r["incident_description"]))
-    minute_attr = ' aria-label="minute not recorded"' if minute == "—" else ""
-    return f"""      <tr>
-        <td class="col-case" data-label="Case"><span class="mono">{e(case)}</span></td>
-        <td class="col-match" data-label="Match">
-          <span class="match">{e(r["teams"])}</span>
-          <span class="mono date">{e(r["date"])}</span>
-        </td>
-        <td class="col-min" data-label="Min"><span class="mono"{minute_attr}>{e(minute)}</span></td>
-        <td class="col-sev" data-label="Severity">{_chip(r["severity_score"])}</td>
-        <td class="col-nist" data-label="NIST AI RMF">
-          <span class="nist">{nist}</span>
-          <span class="failure">{e(failure.replace("_", " "))}</span>
-        </td>
-        <td class="col-summary" data-label="Summary">{e(one_line_summary(r["incident_description"]))}</td>
-      </tr>"""
+    notes = "\n".join(
+        f"""              <div class="nist__item">
+                <dt class="nist__fn">{label}</dt>
+                <dd>{e(_note(r[col])) or '<span class="nist__empty">No note recorded</span>'}</dd>
+              </div>"""
+        for label, col in NIST_FUNCTIONS
+    )
+    return f"""      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">{e(case)}</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">{e(r["teams"])}</span>
+            <span class="mono date">{e(r["date"])}</span>
+          </td>
+          <td class="col-sev" data-label="Severity">{_chip(r["severity_score"])}</td>
+          <td class="col-summary" data-label="Summary">{e(one_line_summary(r["incident_description"]))}</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes<span class="visually-hidden"> for {e(case)}</span></summary>
+              <dl class="nist__list">
+{notes}
+              </dl>
+            </details>
+          </td>
+        </tr>
+      </tbody>"""
 
 
 def build_register(df: pd.DataFrame | None = None) -> str:
@@ -110,7 +107,7 @@ def build_register(df: pd.DataFrame | None = None) -> str:
         f'<span class="tally__label">{label}</span><span class="mono tally__n">{tiers.count(label):02d}</span></li>'
         for label in ("HIGH", "MODERATE", "LOW")
     )
-    rows = "\n".join(_row(r["case_id"], r) for _, r in ordered.iterrows())
+    incidents = "\n".join(_incident(r["case_id"], r) for _, r in ordered.iterrows())
     dates = pd.to_datetime(df["date"])
     span = f"{dates.min():%d %b} – {dates.max():%d %b %Y}" if len(df) else "no incidents"
 
@@ -143,25 +140,20 @@ def build_register(df: pd.DataFrame | None = None) -> str:
 
   <main class="register">
     <table>
-      <caption>VAR and offside AI incidents, ordered by match date. Severity: LOW 1&ndash;2, MODERATE 3, HIGH 4&ndash;5.</caption>
+      <caption>VAR and offside AI incidents, ordered by match date. Open a row&rsquo;s NIST AI RMF notes for the Map, Measure, Manage and Govern assessment. Severity: LOW 1&ndash;2, MODERATE 3, HIGH 4&ndash;5.</caption>
       <thead>
         <tr>
           <th scope="col">Case</th>
           <th scope="col">Match</th>
-          <th scope="col">Min</th>
           <th scope="col">Severity</th>
-          <th scope="col">NIST AI RMF</th>
           <th scope="col">Summary</th>
         </tr>
       </thead>
-      <tbody>
-{rows}
-      </tbody>
+{incidents}
     </table>
   </main>
 
   <footer class="notes">
-    <p>NIST AI RMF function is filed from each incident&rsquo;s failure type (wrong output: Measure; response to the output: Manage; rules and oversight: Govern; deployment context: Map). Minute is shown only where the source description states it; 90+ means stoppage time.</p>
     <p>Fan/researcher-led audit, not an official FIFA, NIST or CISA publication. Generated <span class="mono">{date.today():%Y-%m-%d}</span> by <span class="mono">src/report.py</span>.</p>
   </footer>
 </body>
