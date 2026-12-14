@@ -11,7 +11,7 @@
 
 This report audits 11 controversial VAR decisions at the 2026 FIFA World Cup, involving VAR review, semi-automated offside technology, connected-ball (chip-in-ball) technology and the 3D offside broadcast graphic. Every incident has been checked against FIFA or ESPN reporting, and its sources are stored with it in the dataset. Each incident is classified against the NIST AI Risk Management Framework and given a CISA-style infrastructure risk rating.
 
-The most common failure type in the dataset is rule misapplication (3 incidents), followed by sensor tracking error and false negative (2 each). The mean severity score is 3.82 out of 5, and 5 of the 11 incidents are recorded as having affected the outcome. The two highest-severity incidents (5/5), Iran vs Egypt and Portugal vs Croatia, are marked **disputed**: they were controversial, but the sources judged the VAR call correct. A z-score screen flags six teams and one venue (Toronto Stadium) for further review. With 1–2 incidents per team or venue, these flags are leads, not evidence of bias. The Toronto flag in particular rests on a single, disputed incident.
+The most common failure type in the dataset is rule misapplication (3 incidents), followed by sensor tracking error and false negative (2 each). The mean severity score is 3.82 out of 5, and 5 of the 11 incidents are recorded as having affected the outcome. Three incidents are marked **disputed**: they were controversial, but the sources judged the VAR call correct. They include the two highest-severity incidents (5/5), Iran vs Egypt and Portugal vs Croatia, and Mexico vs England (4/5). A z-score screen flags six teams and one venue (Toronto Stadium) for further review. With 1–2 incidents per team or venue, these flags are leads, not evidence of bias. The Toronto flag in particular rests on a single, disputed incident.
 
 ---
 
@@ -126,30 +126,31 @@ A z-score screen is run across teams and venues. A team or venue is flagged if i
 | VAR-2026-008 | 2026-06-25 | Germany vs Ecuador | Group | New York New Jersey Stadium | 4 | No |
 | VAR-2026-009 | 2026-07-01 | Belgium vs Senegal | Round of 32 | Seattle Stadium | 4 | Yes |
 | VAR-2026-010 | 2026-06-23 | Ghana vs England | Group | Boston Stadium | 3 | Unclear |
-| VAR-2026-011 | 2026-07-05 | Mexico vs England | Round of 16 | Mexico City Stadium | 4 | No |
+| VAR-2026-011 | 2026-07-05 | Mexico vs England | Round of 16 | Mexico City Stadium | 4 (disputed) | No |
 
 What happened, as recorded in the dataset:
 
 - **001 Iran vs Egypt:** Shoja Khalilzadeh scored in the 93rd minute, but VAR ruled the goal out for offside in stoppage time. Iran finished third in Group G and were eliminated two days later, when Algeria and Austria drew 3-3.
-- **002 Colombia vs Portugal:** Davinson Sánchez's goal was ruled out by VAR after semi-automated offside technology detected his toe was offside by millimetres.
+- **002 Colombia vs Portugal:** Davinson Sánchez's goal was flagged offside by the assistant referee, and a semi-automated offside check confirmed he was offside by a toe.
 - **003 Portugal vs Croatia:** Gvardiol's stoppage-time equaliser was disallowed after chip-in-ball technology detected that Igor Matanović had touched the ball, making Pašalić offside in the buildup. Croatia were eliminated.
 - **004 Switzerland vs Qatar:** A technical outage meant the semi-automated 3D offside graphic was never broadcast for an offside decision.
 - **005 Brazil vs Scotland:** Vinícius Júnior's goal was ruled out by VAR in the 22nd minute for a foul on Jack Hendry in the buildup. Brazil won 3-0.
 - **006 France vs Senegal:** VAR recommended an on-field review after Sadio Mané's tackle on Mbappé. The referee kept the original no-penalty decision.
 - **007 USA vs Bosnia and Herzegovina:** Folarin Balogun was sent off in the 64th minute after a VAR review. FIFA suspended his one-match ban on probation, clearing him for the round of 16 against Belgium. President Trump had asked FIFA to review the card, and UEFA said FIFA had "crossed a red line".
-- **008 Germany vs Ecuador:** Germany's goal stood although Ecuador's Pedro Vite was on the ground after being struck in the head by Pavlović's boot in the buildup. VAR did not intervene.
-- **009 Belgium vs Senegal:** Belgium were awarded a penalty in extra time after a VAR check of about seven minutes found that Lamine Camara made contact with Youri Tielemans. Tielemans scored it in the 125th minute.
-- **010 Ghana vs England:** Ghana were denied a penalty after VAR reviewed a challenge inside the box and ruled no foul.
+- **008 Germany vs Ecuador:** Germany's goal stood although Pavlović's high boot seemingly caught Ecuador midfielder Pedro Vite's head in the buildup. VAR checked and did not intervene.
+- **009 Belgium vs Senegal:** Belgium were awarded a penalty in extra time after a VAR check found that Lamine Camara made contact with Youri Tielemans. The incident came in the 120th minute, and Tielemans scored the penalty after a seven-minute review.
+- **010 Ghana vs England:** Ghana were denied a penalty for Ezri Konsa's 79th-minute challenge on Prince Adu. VAR did not intervene, judging the on-field no-foul call not a clear error.
 - **011 Mexico vs England:** Jarell Quansah was sent off in the 54th minute after a VAR on-field review for a late challenge on Jesús Gallardo, and was banned for two matches.
 
 ### 3.3 Disputed calls
 
-Two incidents are in the register because they were controversial. In both cases, though, the sources judged the VAR call correct:
+Three incidents are in the register because they were controversial. In each case, though, the sources judged the VAR call correct:
 
 - **001 Iran vs Egypt:** ESPN's VAR review called it "a correct factual intervention by VAR". The goalkeeper had advanced, leaving only one defender between Khalilzadeh and the goal line.
 - **003 Portugal vs Croatia:** FIFA stated the decision was correct, because ball data showed Matanović's touch. ESPN's VAR review said the outcome followed Law 11: Veiga's deflection was not a deliberate play, so it did not reset offside.
+- **011 Mexico vs England:** ESPN's VAR review called it "a clear red card challenge by Quansah and a good use of VAR": the challenge met the criteria of speed, intensity and high contact.
 
-These are the only two incidents with a severity of 5, so they also account for the highest scores in the team and venue screening below.
+001 and 003 are the only two incidents with a severity of 5, so they also account for the highest scores in the team and venue screening below.
 
 ### 3.4 Severity by team
 
@@ -177,7 +178,7 @@ Seven teams have a mean of 4.0 (one incident each): Belgium, Bosnia and Herzegov
 | England | 2 | 3.5 | 2.25 | −0.44 |
 | Senegal | 2 | 3.5 | 2.25 | −0.44 |
 
-Croatia, Egypt and Iran are flagged on severity, each from a single incident, and those incidents are the two disputed calls. Portugal, England and Senegal are flagged on count, because they appear in two incidents each while most teams appear in one.
+Croatia, Egypt and Iran are flagged on severity, each from a single incident, and those incidents are the two disputed calls. Portugal, England and Senegal are flagged on count, because they appear in two incidents each while most teams appear in one. One of each of Portugal's and England's two incidents is disputed (003 and 011).
 
 **By venue:** one venue is flagged, **Toronto Stadium**, with a severity z of 1.66. The flag rests on a single incident: Portugal vs Croatia (003), which is disputed, because FIFA stated the call was correct. The 11 incidents are spread over 7 stadiums with 1–2 incidents each. The flag is a product of that small sample, not a pattern at the venue.
 
@@ -203,7 +204,7 @@ The countermeasures below are the ones recorded in the dataset for each incident
 | 005 | Develop objective contact force thresholds for VAR foul detection | Standardize VAR intervention criteria for foul calls across all matches |
 | 006 | Improve VAR communication clarity to referees during on-field reviews | Require referees to provide documented justification when overriding VAR recommendations |
 | 007 | Automate and publish disciplinary decision logs to prevent opaque overrides | Require FIFA to publish transparent criteria for any suspension of automatic bans |
-| 008 | Implement automatic VAR trigger for incidents involving head contact in goal buildups | Mandate VAR review for any play where a player is visibly injured in the buildup to a goal |
+| 008 | Implement automatic VAR trigger for incidents involving head contact in goal buildups | Mandate VAR review for any play with possible head contact in the buildup to a goal |
 | 009 | Show the reviewed angles on stadium screens during long checks | Publish review-duration data for VAR checks |
 | 010 | Improve contact detection sensitivity in penalty area review system | Mandate on-field review for all penalty area contact incidents involving visible player contact |
 | 011 | Develop objective severity scoring for VAR disciplinary reviews | Allow teams one formal challenge per match for VAR disciplinary decisions |
@@ -214,11 +215,11 @@ The countermeasures below are the ones recorded in the dataset for each incident
 
 **Sample size.** 11 incidents is a small dataset. Every team and venue flag in section 3.5 rests on one or two incidents, and should be read as a lead for further investigation, not a finding.
 
-**Disputed calls.** The two highest-severity incidents are calls the sources judged correct. Any result driven by severity 5 scores (the Croatia, Egypt and Iran team flags and the Toronto venue flag) depends on how those two disputed incidents are classified.
+**Disputed calls.** Three incidents, including the two highest-severity ones, are calls the sources judged correct. Any result driven by severity 5 scores (the Croatia, Egypt and Iran team flags and the Toronto venue flag) depends on how the two disputed severity-5 incidents are classified.
 
 **Source dependency.** Incident facts come from FIFA and ESPN reporting. That includes FIFA's own statements about its decisions. FIFA does not release internal VAR logs, model outputs or sensor data, so incidents are checked against public reporting, not against the systems' own records.
 
-**Classification is judgement.** Failure type, severity, outcome impact, infrastructure risk, NIST notes and countermeasures are the author's classifications. The sources back the facts of each incident, not these assessments.
+**Classification is judgement.** Failure type, severity, outcome impact, infrastructure risk, NIST notes and countermeasures are the author's classifications. The sources back the facts of each incident, not these assessments. Where a NIST note states something no source covers, it is worded as the author's assessment ("In my assessment…").
 
 **Coverage.** The register holds the incidents compiled and verified for this audit. It is not a complete log of VAR decisions at the tournament.
 
@@ -230,7 +231,7 @@ The countermeasures below are the ones recorded in the dataset for each incident
 
 The verified dataset holds 11 controversial VAR decisions from the 2026 World Cup, each linked to its fixture and venue and backed by FIFA or ESPN sources. Rule misapplication is the most common failure type recorded. The mean severity is 3.82, and 5 incidents are recorded as having affected the outcome.
 
-The two most severe incidents are disputed: the sources judged both calls correct. The screening flags for Croatia, Egypt, Iran and Toronto Stadium all trace back to those two incidents, and none of the team or venue flags rests on more than two incidents. With a sample this small, the register is most useful as a sourced, structured record of each decision, not as evidence of patterns across teams or venues.
+The two most severe incidents are disputed, along with Mexico vs England: the sources judged all three calls correct. The screening flags for Croatia, Egypt, Iran and Toronto Stadium all trace back to those two incidents, and none of the team or venue flags rests on more than two incidents. With a sample this small, the register is most useful as a sourced, structured record of each decision, not as evidence of patterns across teams or venues.
 
 ---
 
