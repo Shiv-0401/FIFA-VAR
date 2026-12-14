@@ -317,13 +317,13 @@ def save_all_charts(out_dir: Path, df: pd.DataFrame | None = None, dpi: int = 15
     df = df if df is not None else load_var_errors()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    flags = flag_bias_patterns(df)
     charts = {
         "chart_failure_types.png": plot_failure_type_distribution(df),
         "chart_severity_by_match.png": plot_severity_by_match(df),
         "chart_severity_by_team.png": plot_severity_by_team(df),
-        "chart_bias_flags_teams.png": plot_bias_flags(
-            flag_bias_patterns(df)["by_team"], title="Flagged teams: severity deviation"
-        ),
+        "chart_bias_flags_teams.png": plot_bias_flags(flags["by_team"], title="Flagged teams: severity deviation"),
+        "chart_bias_flags_venues.png": plot_bias_flags(flags["by_venue"], title="Flagged venues: severity deviation"),
     }
     paths = []
     for name, fig in charts.items():
