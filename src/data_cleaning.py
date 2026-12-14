@@ -47,12 +47,35 @@ def matches_to_dataframe(raw_payload: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+CURATED_FIELDS = ["venue", "source_url"]
+
+
+def keep_curated_fields(df: pd.DataFrame, existing_path: Path) -> pd.DataFrame:
+    """Carries hand-sourced venue/source_url values over from an existing
+    cleaned file, so a rebuild from the API (which has no venues) doesn't wipe
+    them. A value the API does provide wins over the curated one.
+    """
+    if not existing_path.exists():
+        return df
+    existing = pd.read_csv(existing_path, dtype={"venue": "object"})
+    keep = [c for c in CURATED_FIELDS if c in existing.columns]
+    if not keep:
+        return df
+    curated = existing.set_index("match_id")[keep]
+    df = df.copy()
+    for col in keep:
+        from_file = df["match_id"].map(curated[col])
+        df[col] = df[col].where(df[col].notna(), from_file) if col in df.columns else from_file
+    return df
+
+
 def clean_and_save_matches(raw_filename: str, out_filename: str = "matches_cleaned.csv") -> str:
     """Cleans one raw matches JSON file and writes it to data/cleaned."""
     raw_payload = load_raw_json(raw_filename)
     df = matches_to_dataframe(raw_payload)
     DATA_CLEANED_DIR.mkdir(parents=True, exist_ok=True)
     out_path = DATA_CLEANED_DIR / out_filename
+    df = keep_curated_fields(df, out_path)
     df.to_csv(out_path, index=False)
     return str(out_path)
 
