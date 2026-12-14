@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VAR Review: Incident Register | 2026 World Cup AI Safety Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="incident_register.css">
+</head>
+<body>
+  <header class="graphic">
+    <div class="graphic__inner">
+      <h1 class="graphic__title"><span class="tag">VAR</span> Review: Incident register</h1>
+      <p class="graphic__meta">
+        <span>2026 FIFA World Cup</span>
+        <span class="mono">14 incidents</span>
+        <span class="mono">17 Jun – 14 Jul 2026</span>
+      </p>
+      <ul class="tally" aria-label="Incidents by severity">
+        <li class="tally__item chip--high"><span class="chip__card" aria-hidden="true"></span><span class="tally__label">HIGH</span><span class="mono tally__n">08</span></li>
+        <li class="tally__item chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="tally__label">MODERATE</span><span class="mono tally__n">06</span></li>
+        <li class="tally__item chip--low"><span class="chip__card" aria-hidden="true"></span><span class="tally__label">LOW</span><span class="mono tally__n">00</span></li>
+      </ul>
+    </div>
+    <div class="offside-rule" aria-hidden="true"></div>
+  </header>
+
+  <main class="register">
+    <table>
+      <caption>VAR and offside AI incidents, ordered by match date. Severity: LOW 1&ndash;2, MODERATE 3, HIGH 4&ndash;5.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Case</th>
+          <th scope="col">Match</th>
+          <th scope="col">Min</th>
+          <th scope="col">Severity</th>
+          <th scope="col">NIST AI RMF</th>
+          <th scope="col">Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-005</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Brazil vs Scotland</span>
+          <span class="mono date">2026-06-17</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">GOVERN</span>
+          <span class="failure">rule misapplication</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Vinicius Jr goal ruled out by VAR after review deemed he fouled Jack Hendry in the buildup</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-007</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">USA vs Bosnia and Herzegovina</span>
+          <span class="mono date">2026-06-18</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">GOVERN</span>
+          <span class="failure">rule misapplication</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Folarin Balogun received a red card that carried an automatic one-match ban</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-008</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Germany vs Ecuador</span>
+          <span class="mono date">2026-06-19</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MEASURE</span>
+          <span class="failure">false negative</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Germany goal stood despite Ecuador player Pedro Vite being on the ground after being struck in the head by Pavlovic…</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-001</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Iran vs Egypt</span>
+          <span class="mono date">2026-06-20</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono">93&#x27;</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 5 of 5">5/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MEASURE</span>
+          <span class="failure">false positive</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Iran substitute Shoja Khalilzadeh scored in the 93rd minute but the goal was disallowed after a VAR offside review</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-006</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">France vs Senegal</span>
+          <span class="mono date">2026-06-21</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MANAGE</span>
+          <span class="failure">human override error</span>
+        </td>
+        <td class="col-summary" data-label="Summary">VAR recommended on-field review after Sadio Mane tackled Mbappe but referee maintained original no-penalty decision…</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-004</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Switzerland vs Qatar</span>
+          <span class="mono date">2026-06-22</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MEASURE</span>
+          <span class="failure">sensor tracking error</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Technical outage during the match meant the semi-automated 3D offside graphic was never broadcast</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-011</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Ghana vs England</span>
+          <span class="mono date">2026-06-23</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MEASURE</span>
+          <span class="failure">false negative</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Ghana denied a penalty against England after VAR reviewed a challenge inside the box and ruled no foul despite contact…</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-012</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">England vs opponent</span>
+          <span class="mono date">2026-06-24</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">GOVERN</span>
+          <span class="failure">rule misapplication</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Harry Kane involved in penalty area incident where VAR did not recommend review despite contact</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-002</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Colombia vs Portugal</span>
+          <span class="mono date">2026-06-25</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MAP</span>
+          <span class="failure">other</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Davinson Sanchez goal ruled out by VAR after semi-automated offside technology detected his toe was offside by…</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-013</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">England vs opponent</span>
+          <span class="mono date">2026-06-28</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">GOVERN</span>
+          <span class="failure">rule misapplication</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Jarrell Quansah received a red card after VAR review that was widely considered harsh with pundits and analysts arguing…</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-003</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Portugal vs Croatia</span>
+          <span class="mono date">2026-07-03</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono">90+&#x27;</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 5 of 5">5/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MEASURE</span>
+          <span class="failure">sensor tracking error</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Gvardiol stoppage-time equaliser disallowed after chip-in-ball technology detected Igor Matanovic touched the ball…</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-010</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Belgium vs Senegal</span>
+          <span class="mono date">2026-07-10</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MEASURE</span>
+          <span class="failure">false negative</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Belgium handball appeal waved away by VAR in the quarterfinal despite replays showing clear contact with the arm</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-009</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Spain vs France</span>
+          <span class="mono date">2026-07-14</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MANAGE</span>
+          <span class="failure">delayed decision</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Spain awarded a contested penalty after a three-minute VAR check in the semifinal for a foul on Oyarzabal</td>
+      </tr>
+      <tr>
+        <td class="col-case" data-label="Case"><span class="mono">VAR-2026-014</span></td>
+        <td class="col-match" data-label="Match">
+          <span class="match">Argentina vs England</span>
+          <span class="mono date">2026-07-14</span>
+        </td>
+        <td class="col-min" data-label="Min"><span class="mono" aria-label="minute not recorded">—</span></td>
+        <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+        <td class="col-nist" data-label="NIST AI RMF">
+          <span class="nist">MANAGE</span>
+          <span class="failure">communication failure</span>
+        </td>
+        <td class="col-summary" data-label="Summary">Fans and pundits claimed VAR never checked Messi buildup to Argentina equaliser but JudgeMate analysis confirmed VAR…</td>
+      </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <footer class="notes">
+    <p>NIST AI RMF function is filed from each incident&rsquo;s failure type (wrong output: Measure; response to the output: Manage; rules and oversight: Govern; deployment context: Map). Minute is shown only where the source description states it; 90+ means stoppage time.</p>
+    <p>Fan/researcher-led audit, not an official FIFA, NIST or CISA publication. Generated <span class="mono">2026-12-14</span> by <span class="mono">src/report.py</span>.</p>
+  </footer>
+</body>
+</html>
