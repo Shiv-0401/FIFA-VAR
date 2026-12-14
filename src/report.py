@@ -3,12 +3,14 @@
 Reads var_errors.csv as-is (no analysis is changed) and renders one row per
 incident with a case ID, match, a referee-card severity chip and a one-line
 summary, plus an expandable detail with the incident's NIST AI RMF notes
-(MAP / MEASURE / MANAGE / GOVERN). Styling lives in docs/incident_register.css.
+(MAP / MEASURE / MANAGE / GOVERN), its sources and, for disputed calls, the
+verification note. Styling lives in docs/incident_register.css.
 
     python -m src.report
 """
 
 import html
+from urllib.parse import urlparse
 from datetime import date
 
 import pandas as pd
@@ -61,6 +63,21 @@ def _note(value) -> str:
     return "" if pd.isna(value) else str(value).strip()
 
 
+def _sources(value) -> str:
+    urls = _note(value).split()
+    if not urls:
+        return '<p class="sources"><span class="nist__empty">No source recorded</span></p>'
+    links = "".join(
+        f'<li><a href="{html.escape(u)}" rel="noopener">{html.escape(urlparse(u).netloc.removeprefix("www."))}</a></li>'
+        for u in urls
+    )
+    return f'<div class="sources"><span class="sources__label">Sources</span><ul>{links}</ul></div>'
+
+
+def _is_disputed(r: pd.Series) -> bool:
+    return _note(r.get("disputed", "")).lower() == "yes"
+
+
 def _incident(case: str, r: pd.Series) -> str:
     """One incident: the register row plus an expandable NIST AI RMF detail."""
     e = lambda v: html.escape(str(v))  # noqa: E731
@@ -71,6 +88,12 @@ def _incident(case: str, r: pd.Series) -> str:
               </div>"""
         for label, col in NIST_FUNCTIONS
     )
+    disputed = _is_disputed(r)
+    disputed_tag = ' <span class="disputed">Disputed</span>' if disputed else ""
+    dispute_note = (
+        f'\n              <p class="dispute-note"><span class="sources__label">Disputed</span> {e(_note(r.get("verification_note", "")))}</p>'
+        if disputed else ""
+    )
     return f"""      <tbody class="incident">
         <tr class="incident__row">
           <td class="col-case" data-label="Case"><span class="mono">{e(case)}</span></td>
@@ -79,15 +102,16 @@ def _incident(case: str, r: pd.Series) -> str:
             <span class="mono date">{e(r["date"])}</span>
           </td>
           <td class="col-sev" data-label="Severity">{_chip(r["severity_score"])}</td>
-          <td class="col-summary" data-label="Summary">{e(one_line_summary(r["incident_description"]))}</td>
+          <td class="col-summary" data-label="Summary">{e(one_line_summary(r["incident_description"]))}{disputed_tag}</td>
         </tr>
         <tr class="incident__detail">
           <td colspan="4">
             <details class="nist">
-              <summary>NIST AI RMF notes<span class="visually-hidden"> for {e(case)}</span></summary>
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for {e(case)}</span></summary>
               <dl class="nist__list">
 {notes}
-              </dl>
+              </dl>{dispute_note}
+              {_sources(r.get("source_url", ""))}
             </details>
           </td>
         </tr>
@@ -140,7 +164,7 @@ def build_register(df: pd.DataFrame | None = None) -> str:
 
   <main class="register">
     <table>
-      <caption>VAR and offside AI incidents, ordered by match date. Open a row&rsquo;s NIST AI RMF notes for the Map, Measure, Manage and Govern assessment. Severity: LOW 1&ndash;2, MODERATE 3, HIGH 4&ndash;5.</caption>
+      <caption>VAR and offside AI incidents, ordered by match date. Open a row for its Map, Measure, Manage and Govern notes and its FIFA/ESPN sources. Disputed: sources judged the call correct. Severity: LOW 1&ndash;2, MODERATE 3, HIGH 4&ndash;5.</caption>
       <thead>
         <tr>
           <th scope="col">Case</th>
@@ -154,6 +178,7 @@ def build_register(df: pd.DataFrame | None = None) -> str:
   </main>
 
   <footer class="notes">
+    <p>Every incident is checked against FIFA or ESPN reporting; the sources are listed under each row.</p>
     <p>Fan/researcher-led audit, not an official FIFA, NIST or CISA publication. Generated <span class="mono">{date.today():%Y-%m-%d}</span> by <span class="mono">src/report.py</span>.</p>
   </footer>
 </body>

@@ -255,6 +255,67 @@ td {
   color: var(--muted);
 }
 
+.disputed {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
+
+.dispute-note {
+  margin: 0.75rem 0 0;
+  max-width: 70ch;
+  font-size: 1rem;
+}
+
+.sources {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.sources__label {
+  margin-right: 0.5rem;
+  color: var(--broadcast);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sources ul {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources li {
+  display: inline;
+  margin-right: 0.9rem;
+}
+
+.sources a {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+.sources a:hover {
+  text-decoration-color: var(--text);
+}
+
+.sources a:focus-visible {
+  outline: 2px solid var(--broadcast);
+  outline-offset: 2px;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
