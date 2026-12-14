@@ -9,10 +9,170 @@ Every function returns the Matplotlib Figure so it can be displayed inline in
 a notebook or saved to reports/ via fig.savefig(...).
 """
 
+import functools
+import os
+import urllib.request
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib import font_manager
+from matplotlib.lines import Line2D
+from matplotlib.path import Path as MplPath
 
 from src.classification import FAILURE_TYPES, load_var_errors
+
+# ---------------------------------------------------------------------------
+# Shared "VAR review room" style
+# ---------------------------------------------------------------------------
+# Dark broadcast screens, a pitch-green offside grid, referee card colours for
+# severity. Every chart in this module is drawn inside `_var_style`, so the
+# palette below is the single source of truth (src.report reuses it too).
+
+SCREEN = "#0F1419"      # figure background
+PANEL = "#1A2129"       # plot area
+GRID = "#2C3640"        # neutral grid lines, spines
+TEXT = "#EDEFF2"
+MUTED = "#9AA5B1"
+PITCH_GREEN = "#3FA34D"  # low risk + offside lines
+YELLOW_CARD = "#F2C230"  # moderate
+RED_CARD = "#E5484D"     # high
+BROADCAST = "#00B4D8"    # titles accent, the "VAR" tag
+
+TITLE_FONT = "Barlow Condensed"
+MONO_FONT = "IBM Plex Mono"
+
+# Severity tiers on the 1-5 severity_score scale. Colour is never used alone:
+# every tier also carries its label and a card-shaped marker.
+SEVERITY_TIERS = [
+    ("LOW", PITCH_GREEN, "1-2"),
+    ("MODERATE", YELLOW_CARD, "3"),
+    ("HIGH", RED_CARD, "4-5"),
+]
+
+
+def severity_tier(score: float) -> tuple[str, str]:
+    """Maps a (possibly averaged) 1-5 severity score to (label, colour)."""
+    if score < 2.5:
+        label, color, _ = SEVERITY_TIERS[0]
+    elif score < 3.5:
+        label, color, _ = SEVERITY_TIERS[1]
+    else:
+        label, color, _ = SEVERITY_TIERS[2]
+    return label, color
+
+
+# A referee card held up at a slight tilt, usable as a Matplotlib marker.
+def _card_path(tilt_deg: float = 10.0) -> MplPath:
+    import math
+
+    w, h = 0.30, 0.5
+    t = math.radians(tilt_deg)
+    corners = [(-w, -h), (w, -h), (w, h), (-w, h), (-w, -h)]
+    rotated = [(x * math.cos(t) - y * math.sin(t), x * math.sin(t) + y * math.cos(t)) for x, y in corners]
+    codes = [MplPath.MOVETO] + [MplPath.LINETO] * 3 + [MplPath.CLOSEPOLY]
+    return MplPath(rotated, codes)
+
+
+CARD_MARKER = _card_path()
+
+# Fonts come from the Google Fonts repository and are cached locally on first
+# use. Offline, charts silently fall back to Matplotlib's default sans/mono.
+_FONT_CACHE = Path(os.environ.get("FIFA_VAR_FONT_CACHE", Path.home() / ".cache" / "fifa-var" / "fonts"))
+_GOOGLE_FONTS = {
+    "BarlowCondensed-Medium.ttf": "ofl/barlowcondensed/BarlowCondensed-Medium.ttf",
+    "BarlowCondensed-SemiBold.ttf": "ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf",
+    "IBMPlexMono-Regular.ttf": "ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+    "IBMPlexMono-Medium.ttf": "ofl/ibmplexmono/IBMPlexMono-Medium.ttf",
+}
+
+
+@functools.lru_cache(maxsize=1)
+def _register_fonts() -> None:
+    for filename, repo_path in _GOOGLE_FONTS.items():
+        target = _FONT_CACHE / filename
+        if not target.exists():
+            try:
+                _FONT_CACHE.mkdir(parents=True, exist_ok=True)
+                url = f"https://github.com/google/fonts/raw/main/{repo_path}"
+                with urllib.request.urlopen(url, timeout=10) as resp:
+                    target.write_bytes(resp.read())
+            except OSError:
+                continue
+        font_manager.fontManager.addfont(str(target))
+
+
+def _rc() -> dict:
+    _register_fonts()
+    return {
+        "figure.facecolor": SCREEN,
+        "savefig.facecolor": SCREEN,
+        "axes.facecolor": PANEL,
+        "axes.edgecolor": GRID,
+        "axes.labelcolor": MUTED,
+        "axes.titlecolor": TEXT,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.axisbelow": True,
+        "text.color": TEXT,
+        "xtick.color": MUTED,
+        "ytick.color": MUTED,
+        "xtick.labelcolor": MUTED,
+        "ytick.labelcolor": MUTED,
+        "font.family": [TITLE_FONT, "DejaVu Sans"],
+        "font.size": 12,
+        "axes.labelsize": 12,
+        "xtick.labelsize": 11,
+        "ytick.labelsize": 12,
+        "legend.frameon": False,
+        "legend.labelcolor": TEXT,
+        "grid.color": GRID,
+        "grid.linewidth": 1,
+    }
+
+
+def _var_style(func):
+    """Runs a plotting function inside the shared VAR style."""
+
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        with plt.rc_context(_rc()):
+            return func(*args, **kwargs)
+
+    return wrapper
+
+
+def _mono(size: float = 10, weight: str = "regular") -> dict:
+    return {"fontfamily": [MONO_FONT, "DejaVu Sans Mono"], "fontsize": size, "fontweight": weight}
+
+
+def _broadcast_title(fig, title: str, subtitle: str | None = None) -> None:
+    """TV replay graphic header: cyan VAR tag, uppercase title, muted subtitle."""
+    tag = fig.text(
+        0.02, 0.965, "VAR", ha="left", va="top", color=SCREEN, fontsize=13, fontweight="semibold",
+        bbox={"boxstyle": "square,pad=0.35", "facecolor": BROADCAST, "edgecolor": "none"},
+    )
+    fig.canvas.draw()  # resolve the tag's size so the title can sit beside it
+    bbox = tag.get_window_extent().transformed(fig.transFigure.inverted())
+    fig.text(bbox.x1 + 0.018, 0.965, title.upper(), ha="left", va="top",
+             color=TEXT, fontsize=17, fontweight="semibold")
+    if subtitle:
+        fig.text(0.02, 0.965 - bbox.height - 0.03, subtitle, ha="left", va="top", color=MUTED, fontsize=12)
+
+
+def _offside_grid(ax, positions) -> None:
+    """Thin pitch-green vertical lines behind the data, like broadcast offside lines."""
+    for x in positions:
+        ax.axvline(x, color=PITCH_GREEN, linewidth=0.8, alpha=0.55, zorder=0)
+
+
+def _severity_legend(ax, loc: str = "lower right") -> None:
+    handles = [
+        Line2D([], [], linestyle="none", marker=CARD_MARKER, markersize=13, markerfacecolor=color,
+               markeredgecolor=SCREEN, label=f"{label} ({rng})")
+        for label, color, rng in SEVERITY_TIERS
+    ]
+    ax.legend(handles=handles, loc=loc, fontsize=11, handletextpad=0.3, borderaxespad=0.6)
 
 # Fixed-order categorical palette (first slots of the validated default set).
 CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
