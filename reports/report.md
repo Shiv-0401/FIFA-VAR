@@ -2,164 +2,280 @@
 
 **Author:** Shiv Patel  
 **Institution:** Rutgers University  
-**Date:** July 2026  
+**Date:** July 2026 (revised December 2026 after fact-checking every incident against FIFA and ESPN)  
 **Repository:** https://github.com/Shiv-0401/FIFA-VAR
 
 ---
 
 ## Abstract
 
-This report presents a structured audit of AI-assisted officiating failures at the 2026 FIFA World Cup, with a focus on Video Assistant Referee (VAR) and semi-automated offside detection systems. Using a manually curated dataset of 14 documented incidents, we classify each failure using the NIST AI Risk Management Framework and assess infrastructure risk using CISA guidelines. Our findings reveal that sensor tracking errors and rule misapplication are the most common failure types, that knockout-stage incidents carry the highest severity, and that Portugal was flagged as a statistically anomalous beneficiary of VAR decisions. We propose both technical and policy countermeasures for each failure category and argue that the current VAR system lacks the transparency, consistency, and appeal mechanisms required for deployment in high-stakes public environments.
+This report audits 11 controversial VAR decisions at the 2026 FIFA World Cup, involving VAR review, semi-automated offside technology, connected-ball (chip-in-ball) technology and the 3D offside broadcast graphic. Every incident has been checked against FIFA or ESPN reporting, and its sources are stored with it in the dataset. Each incident is classified against the NIST AI Risk Management Framework and given a CISA-style infrastructure risk rating.
+
+The most common failure type in the dataset is rule misapplication (3 incidents), followed by sensor tracking error and false negative (2 each). The mean severity score is 3.82 out of 5, and 5 of the 11 incidents are recorded as having affected the outcome. The two highest-severity incidents (5/5), Iran vs Egypt and Portugal vs Croatia, are marked **disputed**: they were controversial, but the sources judged the VAR call correct. A z-score screen flags six teams and one venue (Toronto Stadium) for further review. With 1–2 incidents per team or venue, these flags are leads, not evidence of bias. The Toronto flag in particular rests on a single, disputed incident.
 
 ---
 
 ## 1. Introduction
 
-Artificial intelligence is no longer peripheral to professional sports — it is embedded in the decisions that determine who wins and who goes home. At the 2026 FIFA World Cup, AI systems were deployed across multiple officiating functions: semi-automated offside detection using player tracking and chip-in-ball sensors, VAR penalty and foul review systems, disciplinary decision support, and broadcast graphics generation. These systems operated in front of billions of viewers, in venues hosting tens of thousands of fans, with outcomes affecting national teams and carrying enormous economic and emotional stakes.
+AI-assisted systems were part of officiating at the 2026 World Cup. The incidents in this dataset involve VAR review, semi-automated offside technology, connected-ball technology that detects touches on the ball, and the broadcast 3D offside graphic.
 
-Despite this, the reliability, transparency, and failure modes of these systems remain poorly understood by the public, by governing bodies, and by the research community. FIFA does not publish VAR decision logs, model outputs, or error rates. When AI systems fail — or are perceived to fail — there is no structured process for review, appeal, or accountability.
-
-This project applies a research-grade framework to publicly documented VAR incidents from the 2026 World Cup, classifying each failure using the NIST AI Risk Management Framework and assessing security implications using CISA infrastructure risk guidelines. The goal is to produce a structured, reproducible audit that could inform future AI governance in sports and entertainment venues.
+No structured public VAR incident log was available, so this project compiles controversial decisions by hand. It records each one in a fixed schema and classifies it with the NIST AI Risk Management Framework and a CISA-style infrastructure risk rating. The aim is a structured, reproducible incident register that can be checked against its sources.
 
 ---
 
 ## 2. Methodology
 
-### 2.1 Data Collection
+### 2.1 Data collection
 
-Match data was collected from the football-data.org API, covering all 2026 World Cup fixtures. VAR incidents were identified through a systematic review of publicly available sources including FIFA official match reports, Al Jazeera, BBC Sport, Planet Football, and JudgeMate's VAR controversy tracker. Only incidents with documented evidence from at least one credible source were included.
+**Matches.** Fixtures, scores and kickoff times (UTC) come from the football-data.org API (competition code `WC`). The API returns no venues. The venues of the 11 matches linked to incidents were taken from FIFA match pages, each recorded with its URL in `matches_cleaned.csv`.
 
-### 2.2 Incident Classification
+**Incidents.** Incidents were compiled by hand and then fact-checked against FIFA and ESPN reporting: date, teams, players, what happened and the outcome. Fact-checking led to these changes:
 
-Each incident was logged using a structured 15-field schema covering match context, AI system type, failure type, NIST framework mappings, CISA infrastructure risk, severity score, outcome impact, and proposed countermeasures.
+- 10 incident dates were corrected to the local match date.
+- Unsourced claims were removed or corrected in 5 incidents.
+- One incident (Belgium vs Senegal) was rewritten, because the incident first recorded could not be found and the sources describe a different VAR decision in that match.
+- Three incidents were removed because no source could confirm them as described.
 
-**Failure types** were drawn from a controlled vocabulary: false_positive, false_negative, sensor_tracking_error, human_override_error, delayed_decision, communication_failure, rule_misapplication, and other.
+Every remaining incident lists its sources in the `source_url` column.
 
-**Severity scores** were assigned on a 1-5 scale based on match stakes and outcome impact:
-- 5: Directly determined elimination or match result in knockout stage
-- 4: Significantly affected match outcome or prompted formal complaint
-- 3: Influenced match dynamics but outcome unclear or team recovered
-- 1-2: Minor or procedural impact
+### 2.2 Incident schema
 
-### 2.3 NIST AI RMF Application
+Each incident has 15 core fields:
+- match context
+- AI system
+- failure type
+- NIST AI RMF notes
+- CISA infrastructure risk
+- severity score
+- outcome impact
+- technical and policy countermeasures
 
-Each incident was mapped to the four core functions of the NIST AI Risk Management Framework:
+Four further fields support verification:
+- `match_ref`: the linked fixture
+- `source_url`
+- `disputed`
+- `verification_note`
+
+**Failure types** come from a controlled vocabulary:
+- `false_positive`
+- `false_negative`
+- `sensor_tracking_error`
+- `human_override_error`
+- `delayed_decision`
+- `communication_failure`
+- `rule_misapplication`
+- `other`
+
+**Severity scores** use the scale defined in `src/classification.py`:
+- 5: Directly changed a match outcome (goal, red card, result)
+- 4: Caused an incorrect decision with in-game consequences
+- 3: Contributed to an incorrect decision, outcome unclear
+- 2: Minor disruption, decision unaffected
+- 1: No effect on play or officiating decision
+
+Failure type, severity, outcome impact, NIST notes and countermeasures are the author's classifications. They are not facts reported by the sources.
+
+### 2.3 NIST AI RMF application
+
+Each incident carries a note for each of the four core functions of the NIST AI Risk Management Framework:
 - **Map:** What AI system was deployed and in what context?
 - **Measure:** How severe was the failure and what was its impact?
 - **Manage:** How was the failure handled in real time?
-- **Govern:** What policies or protocols were in place and were they adequate?
+- **Govern:** What policies or protocols were in place?
 
-### 2.4 CISA Infrastructure Risk Assessment
+### 2.4 CISA infrastructure risk
 
-Each incident was assessed for infrastructure risk using CISA's critical infrastructure framework, classifying risk as Low, Medium, or High based on whether the AI failure could be exploited maliciously, whether it affected venue safety systems, and whether cascading failures were possible.
+Each incident has a qualitative infrastructure risk rating (`cisa_infrastructure_risk`) of Low, Medium or High.
 
-### 2.5 Bias Screening
+### 2.5 Linking incidents to matches
 
-A z-score based bias screening method was applied across teams and venues. Teams or venues with incident counts or mean severity scores deviating more than 1.5 standard deviations from the field average were flagged for further review.
+Each incident is linked to one fixture (`match_ref`). The link requires the same pair of teams and an incident date that equals the kickoff's local date in the host time zones. All 11 incidents link to exactly one fixture.
+
+### 2.6 Bias screening
+
+A z-score screen is run across teams and venues. A team or venue is flagged if its incident count or mean severity is 1.5 or more standard deviations from the average of all teams (or venues) in the dataset.
 
 ---
 
 ## 3. Findings
 
-### 3.1 Failure Type Distribution
+### 3.1 Failure type distribution
 
-Across 14 incidents, the most common failure types were:
-- **Sensor tracking error** (2 incidents): chip-in-ball detection failures and system outages
-- **Rule misapplication** (4 incidents): subjective application of handball, foul, and red card criteria
-- **False negative** (3 incidents): VAR failing to flag clear incidents
-- **Human override error** (1 incident): referee overriding VAR recommendation against evidence
-- **Communication failure** (1 incident): silent VAR checks creating public misinformation
-- **Delayed decision** (1 incident): extended review duration undermining confidence
-- **False positive** (1 incident): incorrect offside call eliminating a team
-- **Other** (1 incident): millimetre-level marginal offside with no tolerance threshold
+| Failure type | Incidents |
+|---|---|
+| Rule misapplication | 3 |
+| Sensor tracking error | 2 |
+| False negative | 2 |
+| False positive | 1 |
+| Human override error | 1 |
+| Delayed decision | 1 |
+| Other | 1 |
+| Communication failure | 0 |
 
-The dominance of rule misapplication failures suggests the core problem is not purely technical — it is the absence of objective, measurable criteria for subjective calls like fouls, handballs, and red cards.
+### 3.2 The incidents
 
-### 3.2 Severity by Match
+| Case | Date | Match | Stage | Venue | Severity | Outcome affected |
+|---|---|---|---|---|---|---|
+| VAR-2026-001 | 2026-06-26 | Iran vs Egypt | Group | Seattle Stadium | 5 (disputed) | Yes |
+| VAR-2026-002 | 2026-06-27 | Colombia vs Portugal | Group | Miami Stadium | 4 | Yes |
+| VAR-2026-003 | 2026-07-02 | Portugal vs Croatia | Round of 32 | Toronto Stadium | 5 (disputed) | Yes |
+| VAR-2026-004 | 2026-06-13 | Switzerland vs Qatar | Group | San Francisco Bay Area Stadium | 3 | Unclear |
+| VAR-2026-005 | 2026-06-24 | Brazil vs Scotland | Group | Miami Stadium | 3 | No |
+| VAR-2026-006 | 2026-06-16 | France vs Senegal | Group | New York New Jersey Stadium | 3 | Unclear |
+| VAR-2026-007 | 2026-07-01 | USA vs Bosnia and Herzegovina | Round of 32 | San Francisco Bay Area Stadium | 4 | Yes |
+| VAR-2026-008 | 2026-06-25 | Germany vs Ecuador | Group | New York New Jersey Stadium | 4 | No |
+| VAR-2026-009 | 2026-07-01 | Belgium vs Senegal | Round of 32 | Seattle Stadium | 4 | Yes |
+| VAR-2026-010 | 2026-06-23 | Ghana vs England | Group | Boston Stadium | 3 | Unclear |
+| VAR-2026-011 | 2026-07-05 | Mexico vs England | Round of 16 | Mexico City Stadium | 4 | No |
 
-The highest severity incidents occurred in knockout matches where VAR decisions directly determined elimination:
-- **Iran vs Egypt (5/5):** 93rd-minute goal disallowed, Iran eliminated
-- **Portugal vs Croatia (5/5):** stoppage-time equaliser disallowed via chip-in-ball sensor, Croatia eliminated
-- **USA vs Bosnia — Balogun red card (4/5):** automatic ban suspended under alleged political pressure
-- **Germany vs Ecuador (4/5):** false negative allowing goal despite player injury in buildup
-- **Spain vs France semifinal (4/5):** three-minute VAR delay awarding contested penalty
+What happened, as recorded in the dataset:
 
-### 3.3 Severity by Team
+- **001 Iran vs Egypt:** Shoja Khalilzadeh scored in the 93rd minute, but VAR ruled the goal out for offside in stoppage time. Iran finished third in Group G and were eliminated two days later, when Algeria and Austria drew 3-3.
+- **002 Colombia vs Portugal:** Davinson Sánchez's goal was ruled out by VAR after semi-automated offside technology detected his toe was offside by millimetres.
+- **003 Portugal vs Croatia:** Gvardiol's stoppage-time equaliser was disallowed after chip-in-ball technology detected that Igor Matanović had touched the ball, making Pašalić offside in the buildup. Croatia were eliminated.
+- **004 Switzerland vs Qatar:** A technical outage meant the semi-automated 3D offside graphic was never broadcast for an offside decision.
+- **005 Brazil vs Scotland:** Vinícius Júnior's goal was ruled out by VAR in the 22nd minute for a foul on Jack Hendry in the buildup. Brazil won 3-0.
+- **006 France vs Senegal:** VAR recommended an on-field review after Sadio Mané's tackle on Mbappé. The referee kept the original no-penalty decision.
+- **007 USA vs Bosnia and Herzegovina:** Folarin Balogun was sent off in the 64th minute after a VAR review. FIFA suspended his one-match ban on probation, clearing him for the round of 16 against Belgium. President Trump had asked FIFA to review the card, and UEFA said FIFA had "crossed a red line".
+- **008 Germany vs Ecuador:** Germany's goal stood although Ecuador's Pedro Vite was on the ground after being struck in the head by Pavlović's boot in the buildup. VAR did not intervene.
+- **009 Belgium vs Senegal:** Belgium were awarded a penalty in extra time after a VAR check of about seven minutes found that Lamine Camara made contact with Youri Tielemans. Tielemans scored it in the 125th minute.
+- **010 Ghana vs England:** Ghana were denied a penalty after VAR reviewed a challenge inside the box and ruled no foul.
+- **011 Mexico vs England:** Jarell Quansah was sent off in the 54th minute after a VAR on-field review for a late challenge on Jesús Gallardo, and was banned for two matches.
 
-Teams most severely affected by VAR decisions on average:
-1. Croatia — directly eliminated by sensor-detected offside in stoppage time
-2. Egypt — directly eliminated by offside call in 93rd minute
-3. Iran — same as Egypt, same incident
-4. Portugal — involved in two incidents as the benefiting team
+### 3.3 Disputed calls
 
-### 3.4 Bias Screening Results
+Two incidents are in the register because they were controversial. In both cases, though, the sources judged the VAR call correct:
 
-**By team:** Portugal was flagged as statistically anomalous, appearing in 2 incidents with a mean severity of 4.5 and a z-score of 2.27 above the field average. In both cases Portugal was the benefiting team — the Colombia offside call and the Croatia chip-in-ball decision. This does not constitute proof of bias but warrants further investigation with a larger dataset.
+- **001 Iran vs Egypt:** ESPN's VAR review called it "a correct factual intervention by VAR". The goalkeeper had advanced, leaving only one defender between Khalilzadeh and the goal line.
+- **003 Portugal vs Croatia:** FIFA stated the decision was correct, because ball data showed Matanović's touch. ESPN's VAR review said the outcome followed Law 11: Veiga's deflection was not a deliberate play, so it did not reset offside.
 
-**By venue:** No venues crossed the flagging threshold with the current dataset size. Venue-level analysis will become more meaningful as more incidents are added.
+These are the only two incidents with a severity of 5, so they also account for the highest scores in the team and venue screening below.
 
-### 3.5 Infrastructure Risk
+### 3.4 Severity by team
 
-The majority of incidents were classified as Low infrastructure risk, as they involved officiating AI rather than venue security systems. Two incidents were classified as Medium risk:
+The mean severity per team covers every incident a team appears in:
 
-- **Switzerland vs Qatar system outage:** a live AI system failure with no contingency protocol activated
-- **USA vs Bosnia Balogun decision:** an automated disciplinary system overridden under alleged political pressure, demonstrating vulnerability to external interference
+| Team | Mean severity | Incidents |
+|---|---|---|
+| Croatia | 5.0 | 1 |
+| Iran | 5.0 | 1 |
+| Egypt | 5.0 | 1 |
+| Portugal | 4.5 | 2 |
 
-These two cases are most directly relevant to CISA's critical infrastructure framework, as they involve system reliability failures and governance vulnerabilities that could be exploited in higher-stakes security contexts.
+Seven teams have a mean of 4.0 (one incident each): Belgium, Bosnia and Herzegovina, Mexico, Germany, Ecuador, Colombia and USA. The dataset does not record which team a decision favoured, so a team's mean severity says nothing about whether it gained or lost from VAR.
+
+### 3.5 Bias screening results
+
+**By team:** six teams cross the 1.5 threshold:
+
+| Team | Incidents | Mean severity | Count z | Severity z |
+|---|---|---|---|---|
+| Croatia | 1 | 5.0 | −0.42 | 1.67 |
+| Egypt | 1 | 5.0 | −0.42 | 1.67 |
+| Iran | 1 | 5.0 | −0.42 | 1.67 |
+| Portugal | 2 | 4.5 | 2.25 | 0.96 |
+| England | 2 | 3.5 | 2.25 | −0.44 |
+| Senegal | 2 | 3.5 | 2.25 | −0.44 |
+
+Croatia, Egypt and Iran are flagged on severity, each from a single incident, and those incidents are the two disputed calls. Portugal, England and Senegal are flagged on count, because they appear in two incidents each while most teams appear in one.
+
+**By venue:** one venue is flagged, **Toronto Stadium**, with a severity z of 1.66. The flag rests on a single incident: Portugal vs Croatia (003), which is disputed, because FIFA stated the call was correct. The 11 incidents are spread over 7 stadiums with 1–2 incidents each. The flag is a product of that small sample, not a pattern at the venue.
+
+### 3.6 Infrastructure risk
+
+Nine incidents are rated Low and two are rated Medium:
+
+- **004 Switzerland vs Qatar:** a technical outage meant the 3D offside graphic was never broadcast.
+- **007 USA vs Bosnia and Herzegovina:** FIFA suspended Balogun's one-match ban on probation. President Trump had asked FIFA to review the card.
 
 ---
 
 ## 4. Recommendations
 
-### 4.1 Technical Countermeasures
+The countermeasures below are the ones recorded in the dataset for each incident. They are the author's proposals, not recommendations from the sources.
 
-- Introduce a minimum margin threshold for semi-automated offside calls to avoid elimination decisions being made on millimetre-level measurements that fall within sensor error tolerances
-- Implement redundant backup systems for all broadcast AI graphics at every World Cup venue
-- Develop objective contact force and arm position thresholds for handball and foul detection to reduce reliance on subjective human interpretation
-- Build cross-match consistency monitoring into VAR decision logging to flag when similar incidents are treated differently across matches
-- Broadcast all VAR checks including silent check-and-clears in real time to stadium screens and broadcast feed
-
-### 4.2 Policy Countermeasures
-
-- Publish FIFA's complete VAR decision logs after each match, including all check-and-clear decisions
-- Introduce a formal team challenge mechanism allowing each team one VAR appeal per match for disciplinary or penalty decisions
-- Mandate a maximum time limit for VAR reviews to maintain match flow and public confidence
-- Require FIFA to publish transparent criteria for any suspension of automatic disciplinary bans
-- Establish a post-tournament independent AI audit process for each World Cup
+| Case | Technical | Policy |
+|---|---|---|
+| 001 | Increase camera angles and resolution for stoppage-time offside calls | Introduce a formal review request mechanism for match-deciding VAR calls |
+| 002 | Introduce a minimum margin threshold before offside is called | FIFA to publish official tolerance guidelines for semi-automated offside decisions |
+| 003 | Improve transparency of chip-in-ball touch detection with public data release | Clarify laws around deliberate vs undeliberate touch in offside buildup scenarios |
+| 004 | Implement redundant backup systems for broadcast AI graphics in all venues | Mandate FIFA contingency protocol for AI system outages during live matches |
+| 005 | Develop objective contact force thresholds for VAR foul detection | Standardize VAR intervention criteria for foul calls across all matches |
+| 006 | Improve VAR communication clarity to referees during on-field reviews | Require referees to provide documented justification when overriding VAR recommendations |
+| 007 | Automate and publish disciplinary decision logs to prevent opaque overrides | Require FIFA to publish transparent criteria for any suspension of automatic bans |
+| 008 | Implement automatic VAR trigger for incidents involving head contact in goal buildups | Mandate VAR review for any play where a player is visibly injured in the buildup to a goal |
+| 009 | Show the reviewed angles on stadium screens during long checks | Publish review-duration data for VAR checks |
+| 010 | Improve contact detection sensitivity in penalty area review system | Mandate on-field review for all penalty area contact incidents involving visible player contact |
+| 011 | Develop objective severity scoring for VAR disciplinary reviews | Allow teams one formal challenge per match for VAR disciplinary decisions |
 
 ---
 
 ## 5. Limitations
 
-This audit has several important limitations that should be considered when interpreting findings:
+**Sample size.** 11 incidents is a small dataset. Every team and venue flag in section 3.5 rests on one or two incidents, and should be read as a lead for further investigation, not a finding.
 
-**Sample size:** 14 incidents is a small dataset. Patterns identified here, particularly the Portugal bias flag, should be treated as leads for further investigation rather than definitive conclusions.
+**Disputed calls.** The two highest-severity incidents are calls the sources judged correct. Any result driven by severity 5 scores (the Croatia, Egypt and Iran team flags and the Toronto venue flag) depends on how those two disputed incidents are classified.
 
-**Source dependency:** All incident data is derived from public reporting. FIFA does not release internal VAR logs, model outputs, or sensor data. It is likely that additional incidents occurred that were not widely reported.
+**Source dependency.** Incident facts come from FIFA and ESPN reporting. That includes FIFA's own statements about its decisions. FIFA does not release internal VAR logs, model outputs or sensor data, so incidents are checked against public reporting, not against the systems' own records.
 
-**Ground truth problem:** In many cases it is impossible to definitively confirm whether the AI system was wrong or whether the human operator made the error. The classification reflects the publicly documented outcome rather than a verified technical failure.
+**Classification is judgement.** Failure type, severity, outcome impact, infrastructure risk, NIST notes and countermeasures are the author's classifications. The sources back the facts of each incident, not these assessments.
 
-**Scope:** This audit focuses exclusively on VAR and offside detection. AI systems deployed for crowd management, access control, and patron engagement at World Cup venues were outside the scope of this project and represent an important area for future research.
+**Coverage.** The register holds the incidents compiled and verified for this audit. It is not a complete log of VAR decisions at the tournament.
+
+**Scope.** The audit covers VAR and related officiating technology only.
 
 ---
 
 ## 6. Conclusion
 
-The 2026 FIFA World Cup demonstrated that AI-assisted officiating has become a decisive force in professional football — and that its failure modes are poorly understood, inadequately governed, and insufficiently transparent. Across 14 documented incidents, we found a pattern of rule misapplication failures driven by the absence of objective criteria, sensor-level errors in high-stakes moments, and a governance structure that provides no meaningful accountability or appeal mechanism when AI systems produce controversial outcomes.
+The verified dataset holds 11 controversial VAR decisions from the 2026 World Cup, each linked to its fixture and venue and backed by FIFA or ESPN sources. Rule misapplication is the most common failure type recorded. The mean severity is 3.82, and 5 incidents are recorded as having affected the outcome.
 
-The NIST AI RMF and CISA frameworks provide a useful structure for classifying and assessing these failures, and this project demonstrates that a research-grade audit of AI in sports is both feasible and necessary. As AI systems are extended beyond officiating into venue security, crowd management, and access control — the domain this research directly anticipates — the stakes of failure will only increase. The same transparency, redundancy, and accountability standards that we would demand of any critical infrastructure AI system should apply here too.
-
-This project will continue to be updated as more incidents are documented and as the research methodology is refined.
+The two most severe incidents are disputed: the sources judged both calls correct. The screening flags for Croatia, Egypt, Iran and Toronto Stadium all trace back to those two incidents, and none of the team or venue flags rests on more than two incidents. With a sample this small, the register is most useful as a sourced, structured record of each decision, not as evidence of patterns across teams or venues.
 
 ---
 
 ## References
 
-1. Al Jazeera. (2026). World Cup 2026: Most controversial VAR officiating decisions in group stage.
-2. Planet Football. (2026). World Cup 2026: Biggest VAR controversies ranked.
-3. JudgeMate. (2026). World Cup 2026 VAR controversies explained.
-4. Wikipedia. (2026). 2026 FIFA World Cup officiating controversies.
-5. BBC Sport. (2026). World Cup 2026 red card: UEFA claim integrity of the game is at stake over FIFA's Folarin Balogun decision.
-6. NIST. (2023). AI Risk Management Framework (AI RMF 1.0). National Institute of Standards and Technology.
-7. CISA. (2023). Roadmap for Artificial Intelligence. Cybersecurity and Infrastructure Security Agency.
-8. football-data.org. (2026). Football Data API — 2026 FIFA World Cup match data.
+### Frameworks and data
+
+1. NIST. (2023). AI Risk Management Framework (AI RMF 1.0). National Institute of Standards and Technology.
+2. CISA. (2023). Roadmap for Artificial Intelligence. Cybersecurity and Infrastructure Security Agency.
+3. football-data.org. (2026). Football Data API: 2026 FIFA World Cup match data.
+
+### Incident sources (as stored in `data/cleaned/var_errors.csv`)
+
+- **001 Iran vs Egypt**
+  - FIFA: [Egypt 1-1 IR Iran match report](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/egypt-ir-iran-match-report-highlights)
+  - ESPN: [Algeria and Austria's dramatic draw sends Iran out of World Cup](https://www.espn.com/soccer/story/_/id/49203568/algeria-austria-iran-2026-world-cup-draw-advance-eliminated)
+  - ESPN: [World Cup VAR review](https://www.espn.com/soccer/story/_/id/49027532/world-cup-2026-var-review-red-card-penalty-handball-goal-line-technology)
+- **002 Colombia vs Portugal**
+  - ESPN: [Colombia 0-0 Portugal](https://www.espn.com/soccer/match/_/gameId/760481/portugal-colombia)
+- **003 Portugal vs Croatia**
+  - ESPN: [Portugal 2-1 Croatia](https://www.espn.com/soccer/match/_/gameId/760496/croatia-portugal)
+  - ESPN: [FIFA: VAR correctly denied Croatia equaliser against Portugal](https://www.espn.com/soccer/story/_/id/49256422/fifa-var-correctly-denied-croatia-equaliser-portugal)
+  - ESPN: [World Cup VAR review](https://www.espn.com/soccer/story/_/id/49027532/world-cup-2026-var-review-red-card-penalty-handball-goal-line-technology)
+- **004 Switzerland vs Qatar**
+  - ESPN: [FIFA blames 'technical outage' for World Cup VAR controversy in Qatar vs. Switzerland](https://www.espn.com/soccer/story/_/id/49059323/fifa-blames-technical-outage-world-cup-var-controversy-qatar-switzerland)
+- **005 Brazil vs Scotland**
+  - FIFA: [Scotland 0-3 Brazil match report](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/scotland-brazil-match-report-highlights)
+  - ESPN: [Vinícius Júnior leads Brazil rout of Scotland](https://www.espn.com/soccer/story/_/id/49169585/vinicius-junior-brazil-scotland-fifa-2026-world-cup-knockout)
+- **006 France vs Senegal**
+  - ESPN: [France 3-1 Senegal](https://www.espn.com/soccer/match/_/gameId/760432/senegal-france)
+- **007 USA vs Bosnia and Herzegovina**
+  - FIFA: [Statement from the Chairperson of the FIFA Disciplinary Committee, 6 July 2026](https://media.fifa.com/en/tournaments/mens/fwc2026/news/statement-from-the-chairperson-of-the-fifa-disciplinary-committee-6-july-2026)
+  - ESPN: [USMNT's Balogun has red card suspended](https://www.espn.com/soccer/story/_/id/49277378/usmnt-folarin-balogun-red-card-suspended-belgium)
+  - ESPN: [UEFA says FIFA 'crossed a red line'](https://www.espn.com/soccer/story/_/id/49284889/uefa-fifa-folarin-balogun-red-card-ban-overturned-usmnt)
+- **008 Germany vs Ecuador**
+  - ESPN: [Ecuador shock Germany, seal spot in World Cup knockout stage](https://www.espn.com/soccer/story/_/id/49179704/ecuador-germany-fifa-world-cup-2026-knockout-stage-group-e)
+- **009 Belgium vs Senegal**
+  - ESPN: [Belgium 3-2 Senegal](https://www.espn.com/soccer/match/_/gameId/760493/senegal-belgium)
+  - ESPN: [Belgium vs Senegal as it happened](https://www.espn.com/soccer/story/_/id/49238481/belgium-vs-senegal-live-world-cup-2026-updates-round-32-clash)
+  - FIFA: [Belgium 3-2 Senegal (AET)](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/belgium-senegal-review-highlights)
+- **010 Ghana vs England**
+  - FIFA: [England v Ghana match centre](https://www.fifa.com/en/match-centre/match/17/285023/289273/400021506)
+  - ESPN: [Ghana coach: 'VAR went for coffee'](https://www.espn.com/soccer/story/_/id/49159828/ghana-england-2026-world-cup-penalty-carlos-queiroz)
+- **011 Mexico vs England**
+  - ESPN: [Quansah suspended for two World Cup matches after Mexico red card](https://www.espn.com/soccer/story/_/id/49315827/england-jarell-quansah-suspended-two-world-cup-matches-mexico-red)
+  - ESPN: [World Cup VAR review: Quansah's red, Kane's penalty](https://www.espn.com/soccer/story/_/id/49283462/world-cup-2026-var-review-quansahs-red-kanes-penalty-did-ref-get-right)
+
+Venue sources for each match are in the `source_url` column of `data/cleaned/matches_cleaned.csv`.
