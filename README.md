@@ -5,9 +5,9 @@ World Cup, involving VAR (Video Assistant Referee), semi-automated offside
 technology (SAOT) and connected-ball technology, framed as an AI safety
 incident log rather than a football commentary exercise. Every incident is
 checked against FIFA or ESPN reporting, and its sources are stored with it
-(`source_url`). Two calls (Iran vs Egypt, Portugal vs Croatia) are marked
-**disputed**: they were controversial, but the sources judged the VAR call
-correct.
+(`source_url`). Three calls (Iran vs Egypt, Portugal vs Croatia, Mexico vs
+England) are marked **disputed**: they were controversial, but the sources
+judged the VAR call correct.
 
 Each incident is classified against the **NIST AI Risk Management Framework
 (AI RMF)** and a CISA-style infrastructure risk rating, so the dataset reads
