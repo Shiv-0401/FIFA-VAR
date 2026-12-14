@@ -1,11 +1,17 @@
 # FIFA-VAR: AI Safety Audit of 2026 World Cup VAR/Offside Decisions
 
-An independent audit of VAR (Video Assistant Referee) and semi-automated
-offside technology (SAOT) failures at the 2026 FIFA World Cup, framed as an
-AI safety incident log rather than a football commentary exercise. Each
-incident is classified against the **NIST AI Risk Management Framework
+An independent audit of **11 controversial VAR decisions** at the 2026 FIFA
+World Cup, involving VAR (Video Assistant Referee), semi-automated offside
+technology (SAOT) and connected-ball technology, framed as an AI safety
+incident log rather than a football commentary exercise. Every incident is
+checked against FIFA or ESPN reporting, and its sources are stored with it
+(`source_url`). Two calls (Iran vs Egypt, Portugal vs Croatia) are marked
+**disputed**: they were controversial, but the sources judged the VAR call
+correct.
+
+Each incident is classified against the **NIST AI Risk Management Framework
 (AI RMF)** and a CISA-style infrastructure risk rating, so the dataset reads
-like a real-world AI failure register.
+like a real-world AI incident register.
 
 ## Why NIST AI RMF
 
@@ -38,7 +44,8 @@ publication.
 
 **[Open the incident register](docs/incident_register.html)**: every incident
 with its case ID, match, severity card and a one-line summary, plus an
-expandable detail with its MAP / MEASURE / MANAGE / GOVERN notes
+expandable detail with its MAP / MEASURE / MANAGE / GOVERN notes, its
+sources and, for disputed calls, what the sources concluded
 (`python -m src.report` regenerates it).
 
 ![Incident register, desktop](docs/screenshots/register_desktop.png)
@@ -48,6 +55,8 @@ expandable detail with its MAP / MEASURE / MANAGE / GOVERN notes
 | ![Mean severity by match](docs/screenshots/chart_severity_by_match.png) | ![Failures by type](docs/screenshots/chart_failure_types.png) |
 | **Severity by team** | **Flagged teams** |
 | ![Mean severity by team](docs/screenshots/chart_severity_by_team.png) | ![Flagged teams](docs/screenshots/chart_bias_flags_teams.png) |
+| **Flagged venues** (one incident, see below) | |
+| ![Flagged venues](docs/screenshots/chart_bias_flags_venues.png) | |
 
 ## Design
 
@@ -90,13 +99,19 @@ FIFA-VAR/
 
 ## Data sources
 
-1. **Match data** — [football-data.org](https://www.football-data.org/) API
-   (competition code `WC`). Used for fixtures, scores, venues, and dates.
-   Requires a free API key.
-2. **VAR/offside incidents** — **manually entered**. FIFA does not publish a
-   structured VAR log, so each incident in `var_errors.csv` has to be
-   transcribed by hand from match footage, broadcast graphics, or post-match
-   officiating reports, then added via `src.classification.append_var_incident()`.
+1. **Match data**: [football-data.org](https://www.football-data.org/) API
+   (competition code `WC`), for fixtures, scores and dates. Requires a free API
+   key. The API returns no venues, so the venues of the 11 linked matches
+   were filled in by hand from FIFA match pages, with the page
+   in `matches_cleaned.csv`'s `source_url` column. `src.data_cleaning` keeps
+   those values when it rebuilds the file.
+2. **VAR incidents**: entered by hand, because FIFA does not publish a
+   structured VAR log. Every incident in `var_errors.csv` has been checked
+   against FIFA or ESPN reporting (date, teams, players, what happened,
+   outcome), and its sources are in `source_url`. Three incidents that no
+   source could confirm were removed. Each incident links to its fixture
+   through `match_ref`. New incidents are added with
+   `src.classification.append_var_incident()`.
 
 ## `var_errors.csv` schema
 
@@ -114,6 +129,10 @@ FIFA-VAR/
 | `outcome_affected` | Whether the match result/decision changed because of the incident |
 | `countermeasure_technical` | A technical fix that would have prevented/caught it |
 | `countermeasure_policy` | A policy/process fix (oversight, transparency, appeals) |
+| `match_ref` | Numeric `match_id` of the fixture in `matches_cleaned.csv` (matched on team pair and local match date) |
+| `source_url` | Space-separated FIFA/ESPN URLs backing the row |
+| `disputed` | `Yes` when the sources judged the VAR call correct |
+| `verification_note` | What the sources said about a disputed call |
 
 ## Setup
 
@@ -165,8 +184,13 @@ default font.
 `notebooks/analysis.ipynb` loads `var_errors.csv`, prints summary statistics,
 plots the failure-type distribution and severity by match/team, and screens
 for teams or venues whose incident rate or severity deviates well beyond the
-field average (a lead for further review, not proof of bias — the sample is
-small and self-reported).
+field average (a lead for further review, not proof of bias).
+
+**Venue screening runs, but the sample is too small to mean much.** All 11
+incidents are linked to a fixture and a venue, spread over 7 stadiums with 1–2
+incidents each. The screen flags one venue, Toronto Stadium (severity z = 1.66),
+and that flag rests on a single incident (Portugal vs Croatia). Read it as an
+artefact of the sample size, not a pattern.
 
 ## Adding data as the tournament progresses
 
