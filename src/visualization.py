@@ -276,7 +276,7 @@ def plot_bias_flags(flagged: pd.DataFrame, title: str = "Flagged Deviation from 
     """
     height = max(3.6, 1.9 + 0.5 * len(flagged))
     fig, ax = plt.subplots(figsize=(9, height))
-    _broadcast_title(fig, title, "\u2191 more severe than the field average   \u2193 less severe")
+    _broadcast_title(fig, title, "Red, arrow up: more severe than the field average.  Green, arrow down: less severe.")
     if flagged.empty:
         ax.text(0.5, 0.5, "NO GROUPS CROSSED THE FLAG THRESHOLD", ha="center", va="center",
                 transform=ax.transAxes, color=MUTED, fontsize=14)
