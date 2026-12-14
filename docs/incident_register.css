@@ -1,0 +1,317 @@
+/* VAR review room: incident register.
+   Dark broadcast screen, pitch-green offside lines, referee-card severity. */
+
+:root {
+  --screen: #0F1419;
+  --panel: #1A2129;
+  --grid: #2C3640;
+  --text: #EDEFF2;
+  --muted: #9AA5B1;
+  --pitch: #3FA34D;
+  --card-yellow: #F2C230;
+  --card-red: #E5484D;
+  --broadcast: #00B4D8;
+
+  --font-title: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--screen);
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  letter-spacing: 0.01em;
+}
+
+/* ---- TV graphic header ---------------------------------------------- */
+
+.graphic {
+  background: var(--panel);
+  border-bottom: 1px solid var(--grid);
+}
+
+.graphic__inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.graphic__title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tag {
+  flex: none;
+  padding: 0.12em 0.4em 0.08em;
+  background: var(--broadcast);
+  color: var(--screen);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.graphic__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tally__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--screen);
+  border: 1px solid var(--grid);
+}
+
+.tally__label {
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.tally__n {
+  color: var(--muted);
+}
+
+/* Offside lines: thin pitch-green verticals along the foot of the graphic. */
+.offside-rule {
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pitch) 0 1px,
+    transparent 1px 72px
+  );
+  opacity: 0.7;
+}
+
+/* ---- Register table ------------------------------------------------- */
+
+.register {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-bottom: 0.75rem;
+  color: var(--muted);
+  text-align: left;
+}
+
+th {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 2px solid var(--grid);
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+td {
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid var(--grid);
+  vertical-align: top;
+}
+
+tbody tr {
+  background: var(--panel);
+}
+
+tbody tr:nth-child(even) {
+  background: var(--screen);
+}
+
+.col-case {
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.col-min {
+  white-space: nowrap;
+}
+
+.match {
+  display: block;
+  font-weight: 500;
+}
+
+.date,
+.failure {
+  display: block;
+  color: var(--muted);
+}
+
+.nist {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.failure {
+  font-size: 0.95rem;
+}
+
+.col-summary {
+  min-width: 18rem;
+}
+
+/* ---- Severity chip: a small referee card plus its label ------------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.chip__card {
+  flex: none;
+  width: 0.7rem;
+  height: 1rem;
+  border-radius: 2px;
+  transform: rotate(8deg);
+  background: var(--muted);
+}
+
+.chip--low .chip__card { background: var(--pitch); }
+.chip--moderate .chip__card { background: var(--card-yellow); }
+.chip--high .chip__card { background: var(--card-red); }
+
+.chip__label {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.chip__score {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+/* ---- Notes ---------------------------------------------------------- */
+
+.notes {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.notes p {
+  max-width: 62ch;
+}
+
+/* ---- Phone: each incident becomes a stacked replay card ------------- */
+
+@media (max-width: 760px) {
+  .graphic__inner {
+    padding: 1.5rem 1rem 1.25rem;
+  }
+
+  .register {
+    padding: 1rem;
+  }
+
+  .notes {
+    padding: 0 1rem 2rem;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  table,
+  caption,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  tbody tr,
+  tbody tr:nth-child(even) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    margin-bottom: 0.75rem;
+    padding: 0.9rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--grid);
+  }
+
+  td {
+    padding: 0;
+    border: 0;
+  }
+
+  .col-summary {
+    min-width: 0;
+  }
+
+  .col-case { grid-column: 1; grid-row: 1; }
+  .col-sev { grid-column: 2; grid-row: 1; text-align: right; }
+  .col-match { grid-column: 1; grid-row: 2; }
+  .col-min { grid-column: 2; grid-row: 2; text-align: right; }
+  .col-nist { grid-column: 1 / -1; grid-row: 3; }
+  .col-summary { grid-column: 1 / -1; grid-row: 4; padding-top: 0.25rem; }
+
+  .col-nist .nist,
+  .col-nist .failure {
+    display: inline;
+  }
+
+  .col-nist .failure::before {
+    content: " / ";
+  }
+
+  .col-min::before {
+    content: "Min ";
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+}
