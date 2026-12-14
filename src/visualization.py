@@ -180,23 +180,11 @@ def _severity_legend(ax, loc: str = "lower right") -> None:
     ]
     ax.legend(handles=handles, loc=loc, fontsize=11, handletextpad=0.3, borderaxespad=0.6)
 
-# Single-hue sequential ramp, light -> dark, for magnitude (severity).
-SEQUENTIAL_BLUE = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
-
 # Diverging pair for signed deviation (z-scores): blue = below average, red = above.
 DIVERGING_NEG, DIVERGING_MID, DIVERGING_POS = "#2a78d6", "#c3c2b7", "#e34948"
 
 GRIDLINE = "#e1e0d9"
 TEXT_PRIMARY = "#0b0b0b"
-
-
-def _style_axes(ax):
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(colors=MUTED)
-    ax.yaxis.grid(True, color=GRIDLINE, linewidth=1)
-    ax.set_axisbelow(True)
 
 
 @_var_style
@@ -228,8 +216,30 @@ def plot_failure_type_distribution(df: pd.DataFrame | None = None):
     return fig
 
 
+def _severity_barh(ax, labels, values) -> None:
+    """Horizontal severity bars: card colour + card marker + tier label per bar."""
+    tiers = [severity_tier(v) for v in values]
+    # Position by index, not label: two matches can share a "teams" label.
+    ax.barh(range(len(values)), values, color=[color for _, color in tiers], height=0.62)
+    ax.set_yticks(range(len(values)), list(labels))
+    ax.invert_yaxis()
+    for y, (value, (label, color)) in enumerate(zip(values, tiers)):
+        ax.plot(value + 0.16, y, linestyle="none", marker=CARD_MARKER, markersize=14,
+                markerfacecolor=color, markeredgecolor=SCREEN, markeredgewidth=1)
+        ax.text(value + 0.32, y, f"{label}  {value:.1f}", va="center", ha="left", color=TEXT, **_mono(10, "medium"))
+
+    _offside_grid(ax, range(1, 6))
+    ax.set_xlim(0, 6.6)
+    ax.set_xticks(range(0, 6))
+    ax.set_xlabel("Mean severity score (1-5)")
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_bounds(0, 5)
+    ax.tick_params(axis="y", length=0)
+
+
+@_var_style
 def plot_severity_by_match(df: pd.DataFrame | None = None, top_n: int = 15):
-    """Horizontal bar chart of mean severity per match, darker = more severe."""
+    """Mean severity per match, coloured and labelled by referee-card tier."""
     df = df if df is not None else load_var_errors()
     by_match = (
         df.groupby(["match_id", "teams"])["severity_score"]
@@ -238,39 +248,27 @@ def plot_severity_by_match(df: pd.DataFrame | None = None, top_n: int = 15):
         .head(top_n)
     )
 
-    fig, ax = plt.subplots(figsize=(9, max(4, 0.4 * len(by_match))))
-    norm = by_match / 5.0  # severity_score is on a 1-5 scale
-    colors = [SEQUENTIAL_BLUE[min(int(n * (len(SEQUENTIAL_BLUE) - 1)), len(SEQUENTIAL_BLUE) - 1)] for n in norm]
-    ax.barh(by_match.index.get_level_values("teams"), by_match.values, color=colors)
-    ax.invert_yaxis()
-
-    ax.set_title("Mean Severity by Match", color=TEXT_PRIMARY, fontsize=13)
-    ax.set_xlabel("Mean severity score (1-5)", color=MUTED)
-    ax.xaxis.grid(True, color=GRIDLINE, linewidth=1)
-    ax.set_axisbelow(True)
-    ax.yaxis.grid(False)
-    for spine in ["top", "right", "left"]:
-        ax.spines[spine].set_visible(False)
-    ax.tick_params(colors=MUTED)
-    fig.tight_layout()
+    height = max(4.5, 1.6 + 0.42 * len(by_match))
+    fig, ax = plt.subplots(figsize=(9, height))
+    _severity_barh(ax, by_match.index.get_level_values("teams"), by_match.values)
+    _severity_legend(ax)
+    _broadcast_title(fig, "Severity by match", f"Mean severity score, top {len(by_match)} matches")
+    _finish(fig, height)
     return fig
 
 
+@_var_style
 def plot_severity_by_team(df: pd.DataFrame | None = None):
-    """Bar chart of mean severity per team, darker = more severe."""
+    """Mean severity per team, coloured and labelled by referee-card tier."""
     from src.analysis import severity_by_team
 
     by_team = severity_by_team(df).dropna()
-    fig, ax = plt.subplots(figsize=(9, 5))
-    norm = by_team / 5.0
-    colors = [SEQUENTIAL_BLUE[min(int(n * (len(SEQUENTIAL_BLUE) - 1)), len(SEQUENTIAL_BLUE) - 1)] for n in norm]
-    ax.bar(by_team.index, by_team.values, color=colors, width=0.6)
-
-    ax.set_title("Mean Severity by Team", color=TEXT_PRIMARY, fontsize=13)
-    ax.set_ylabel("Mean severity score (1-5)", color=MUTED)
-    ax.set_xticklabels(by_team.index, rotation=30, ha="right")
-    _style_axes(ax)
-    fig.tight_layout()
+    height = max(4.5, 1.6 + 0.36 * len(by_team))
+    fig, ax = plt.subplots(figsize=(9, height))
+    _severity_barh(ax, by_team.index, by_team.values)
+    _severity_legend(ax)
+    _broadcast_title(fig, "Severity by team", "Mean severity across every incident a team was involved in")
+    _finish(fig, height)
     return fig
 
 
