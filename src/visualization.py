@@ -1,9 +1,12 @@
-"""Plotting functions for the VAR error log.
+"""Plotting functions for the VAR error log, styled as a VAR review room
+replay graphic.
 
-Color is assigned by the job it does, not by default cycling:
-- failure types are categorical identities -> fixed-order categorical hues.
-- severity is a magnitude -> single-hue sequential ramp (light = low, dark = high).
-- bias z-scores are a deviation from zero in either direction -> diverging blue/red.
+Colour is assigned by the job it does:
+- failure types are categories -> neutral bars, so colour never implies risk.
+- severity is referee-card coloured (green / yellow / red) and always paired
+  with a card-shaped marker and a LOW / MODERATE / HIGH label.
+- bias z-scores are signed deviation -> red above / green below the field
+  average, always paired with an up/down arrow and the signed value.
 
 Every function returns the Matplotlib Figure so it can be displayed inline in
 a notebook or saved to reports/ via fig.savefig(...).
@@ -180,13 +183,6 @@ def _severity_legend(ax, loc: str = "lower right") -> None:
     ]
     ax.legend(handles=handles, loc=loc, fontsize=11, handletextpad=0.3, borderaxespad=0.6)
 
-# Diverging pair for signed deviation (z-scores): blue = below average, red = above.
-DIVERGING_NEG, DIVERGING_MID, DIVERGING_POS = "#2a78d6", "#c3c2b7", "#e34948"
-
-GRIDLINE = "#e1e0d9"
-TEXT_PRIMARY = "#0b0b0b"
-
-
 @_var_style
 def plot_failure_type_distribution(df: pd.DataFrame | None = None):
     """Incident counts per failure_type, in the fixed FAILURE_TYPES order.
@@ -272,28 +268,73 @@ def plot_severity_by_team(df: pd.DataFrame | None = None):
     return fig
 
 
+@_var_style
 def plot_bias_flags(flagged: pd.DataFrame, title: str = "Flagged Deviation from Field Average"):
     """Diverging bar chart of z-scores for teams/venues flagged by
-    src.analysis.flag_bias_patterns. Blue = below average, red = above.
+    src.analysis.flag_bias_patterns. Red/up = more severe than the field
+    average, green/down = less severe.
     """
-    fig, ax = plt.subplots(figsize=(9, max(3, 0.4 * len(flagged))))
+    height = max(3.6, 1.9 + 0.5 * len(flagged))
+    fig, ax = plt.subplots(figsize=(9, height))
+    _broadcast_title(fig, title, "\u2191 more severe than the field average   \u2193 less severe")
     if flagged.empty:
-        ax.text(0.5, 0.5, "No groups crossed the flag threshold", ha="center", va="center", color=MUTED)
-        ax.axis("off")
+        ax.text(0.5, 0.5, "NO GROUPS CROSSED THE FLAG THRESHOLD", ha="center", va="center",
+                transform=ax.transAxes, color=MUTED, fontsize=14)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.spines["bottom"].set_visible(False)
+        _finish(fig, height)
         return fig
 
     values = flagged["mean_severity_z"]
-    colors = [DIVERGING_POS if v >= 0 else DIVERGING_NEG for v in values]
-    ax.barh(values.index, values.values, color=colors)
-    ax.axvline(0, color=DIVERGING_MID, linewidth=1)
+    colors = [RED_CARD if v >= 0 else PITCH_GREEN for v in values]
+    ax.barh(range(len(values)), values.values, color=colors, height=0.56)
+    ax.set_yticks(range(len(values)), list(values.index))
     ax.invert_yaxis()
 
-    ax.set_title(title, color=TEXT_PRIMARY, fontsize=13)
-    ax.set_xlabel("Severity z-score vs. field average", color=MUTED)
-    for spine in ["top", "right", "left"]:
-        ax.spines[spine].set_visible(False)
-    ax.tick_params(colors=MUTED)
-    ax.xaxis.grid(True, color=GRIDLINE, linewidth=1)
-    ax.set_axisbelow(True)
-    fig.tight_layout()
+    reach = max(2.5, values.abs().max() + 1.4)
+    for y, v in enumerate(values.values):
+        arrow, side = ("\u2191", "ABOVE") if v >= 0 else ("\u2193", "BELOW")
+        sign = "+" if v >= 0 else "\u2212"
+        ax.text(v + (0.08 if v >= 0 else -0.08), y, f"{arrow} {sign}{abs(v):.2f} {side}",
+                va="center", ha="left" if v >= 0 else "right", color=TEXT, **_mono(10, "medium"))
+
+    _offside_grid(ax, [x for x in range(-int(reach), int(reach) + 1) if x != 0])
+    ax.axvline(0, color=TEXT, linewidth=1.2, zorder=3)
+    ax.set_xlim(-reach, reach)
+    ax.set_xlabel("Severity z-score vs. field average")
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    _finish(fig, height)
     return fig
+
+
+def save_all_charts(out_dir: Path, df: pd.DataFrame | None = None, dpi: int = 150) -> list[Path]:
+    """Renders every chart to PNG in out_dir (for the README / reports)."""
+    from src.analysis import flag_bias_patterns
+
+    df = df if df is not None else load_var_errors()
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    charts = {
+        "chart_failure_types.png": plot_failure_type_distribution(df),
+        "chart_severity_by_match.png": plot_severity_by_match(df),
+        "chart_severity_by_team.png": plot_severity_by_team(df),
+        "chart_bias_flags_teams.png": plot_bias_flags(
+            flag_bias_patterns(df)["by_team"], title="Flagged teams: severity deviation"
+        ),
+    }
+    paths = []
+    for name, fig in charts.items():
+        fig.savefig(out_dir / name, dpi=dpi)
+        plt.close(fig)
+        paths.append(out_dir / name)
+    return paths
+
+
+if __name__ == "__main__":
+    from src.config import PROJECT_ROOT
+
+    for path in save_all_charts(PROJECT_ROOT / "docs" / "screenshots"):
+        print(f"wrote {path.relative_to(PROJECT_ROOT)}")
