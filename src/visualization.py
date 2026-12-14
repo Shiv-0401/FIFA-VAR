@@ -77,9 +77,10 @@ def _card_path(tilt_deg: float = 10.0) -> MplPath:
 CARD_MARKER = _card_path()
 
 # Fonts come from the Google Fonts repository and are cached locally on first
-# use. Offline, charts silently fall back to Matplotlib's default sans/mono.
+# use. Offline, Matplotlib falls back to its default font (with a warning).
 _FONT_CACHE = Path(os.environ.get("FIFA_VAR_FONT_CACHE", Path.home() / ".cache" / "fifa-var" / "fonts"))
 _GOOGLE_FONTS = {
+    "BarlowCondensed-Regular.ttf": "ofl/barlowcondensed/BarlowCondensed-Regular.ttf",
     "BarlowCondensed-Medium.ttf": "ofl/barlowcondensed/BarlowCondensed-Medium.ttf",
     "BarlowCondensed-SemiBold.ttf": "ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf",
     "IBMPlexMono-Regular.ttf": "ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
@@ -119,7 +120,7 @@ def _rc() -> dict:
         "ytick.color": MUTED,
         "xtick.labelcolor": MUTED,
         "ytick.labelcolor": MUTED,
-        "font.family": [TITLE_FONT, "DejaVu Sans"],
+        "font.family": TITLE_FONT,
         "font.size": 12,
         "axes.labelsize": 12,
         "xtick.labelsize": 11,
@@ -143,7 +144,7 @@ def _var_style(func):
 
 
 def _mono(size: float = 10, weight: str = "regular") -> dict:
-    return {"fontfamily": [MONO_FONT, "DejaVu Sans Mono"], "fontsize": size, "fontweight": weight}
+    return {"fontfamily": MONO_FONT, "fontsize": size, "fontweight": weight}
 
 
 def _broadcast_title(fig, title: str, subtitle: str | None = None) -> None:
@@ -166,6 +167,11 @@ def _offside_grid(ax, positions) -> None:
         ax.axvline(x, color=PITCH_GREEN, linewidth=0.8, alpha=0.55, zorder=0)
 
 
+def _finish(fig, height_in: float) -> None:
+    """Leaves a fixed band at the top of the figure for the broadcast header."""
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.95 / height_in))
+
+
 def _severity_legend(ax, loc: str = "lower right") -> None:
     handles = [
         Line2D([], [], linestyle="none", marker=CARD_MARKER, markersize=13, markerfacecolor=color,
@@ -174,16 +180,12 @@ def _severity_legend(ax, loc: str = "lower right") -> None:
     ]
     ax.legend(handles=handles, loc=loc, fontsize=11, handletextpad=0.3, borderaxespad=0.6)
 
-# Fixed-order categorical palette (first slots of the validated default set).
-CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
-
 # Single-hue sequential ramp, light -> dark, for magnitude (severity).
 SEQUENTIAL_BLUE = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 
 # Diverging pair for signed deviation (z-scores): blue = below average, red = above.
 DIVERGING_NEG, DIVERGING_MID, DIVERGING_POS = "#2a78d6", "#c3c2b7", "#e34948"
 
-MUTED = "#898781"
 GRIDLINE = "#e1e0d9"
 TEXT_PRIMARY = "#0b0b0b"
 
@@ -197,25 +199,32 @@ def _style_axes(ax):
     ax.set_axisbelow(True)
 
 
+@_var_style
 def plot_failure_type_distribution(df: pd.DataFrame | None = None):
-    """Bar chart of incident counts per failure_type, in a fixed category order."""
+    """Incident counts per failure_type, in the fixed FAILURE_TYPES order.
+
+    Failure types are categories, not severity, so the bars stay neutral and
+    green/yellow/red are kept for severity only.
+    """
     df = df if df is not None else load_var_errors()
     counts = df["failure_type"].value_counts().reindex(FAILURE_TYPES).fillna(0)
 
-    fig, ax = plt.subplots(figsize=(9, 5))
-    colors = CATEGORICAL[: len(counts)]
-    bars = ax.bar(counts.index, counts.values, color=colors, width=0.6)
-    for bar, value in zip(bars, counts.values):
-        if value > 0:
-            ax.text(bar.get_x() + bar.get_width() / 2, value, f"{int(value)}",
-                     ha="center", va="bottom", color=TEXT_PRIMARY, fontsize=9)
+    height = 5.4
+    fig, ax = plt.subplots(figsize=(9, height))
+    labels = [name.replace("_", " ").upper() for name in counts.index]
+    ax.barh(labels, counts.values, color=MUTED, height=0.58)
+    ax.invert_yaxis()
+    for y, value in enumerate(counts.values):
+        ax.text(value + 0.08, y, f"{int(value):02d}", va="center", ha="left", color=TEXT, **_mono(11, "medium"))
 
-    ax.set_title("VAR/Offside AI Failures by Type", color=TEXT_PRIMARY, fontsize=13)
-    ax.set_ylabel("Incident count", color=MUTED)
-    ax.set_xticks(range(len(counts.index)))
-    ax.set_xticklabels(counts.index, rotation=30, ha="right")
-    _style_axes(ax)
-    fig.tight_layout()
+    _offside_grid(ax, range(1, int(counts.max()) + 2))
+    ax.set_xlim(0, counts.max() + 1)
+    ax.set_xlabel("Incident count")
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.tick_params(axis="y", length=0)
+    _broadcast_title(fig, "Failures by type", "VAR / offside AI incidents, 2026 World Cup")
+    _finish(fig, height)
     return fig
 
 
