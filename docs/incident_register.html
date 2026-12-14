@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VAR Review: Incident Register | 2026 World Cup AI Safety Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="incident_register.css">
+</head>
+<body>
+  <header class="graphic">
+    <div class="graphic__inner">
+      <h1 class="graphic__title"><span class="tag">VAR</span> Review: Incident register</h1>
+      <p class="graphic__meta">
+        <span>2026 FIFA World Cup</span>
+        <span class="mono">11 incidents</span>
+        <span class="mono">13 Jun – 05 Jul 2026</span>
+      </p>
+      <ul class="tally" aria-label="Incidents by severity">
+        <li class="tally__item chip--high"><span class="chip__card" aria-hidden="true"></span><span class="tally__label">HIGH</span><span class="mono tally__n">07</span></li>
+        <li class="tally__item chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="tally__label">MODERATE</span><span class="mono tally__n">04</span></li>
+        <li class="tally__item chip--low"><span class="chip__card" aria-hidden="true"></span><span class="tally__label">LOW</span><span class="mono tally__n">00</span></li>
+      </ul>
+    </div>
+    <div class="offside-rule" aria-hidden="true"></div>
+  </header>
+
+  <main class="register">
+    <table>
+      <caption>VAR and offside AI incidents, ordered by match date. Open a row for its Map, Measure, Manage and Govern notes and its FIFA/ESPN sources. Disputed: sources judged the call correct. Severity: LOW 1&ndash;2, MODERATE 3, HIGH 4&ndash;5.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Case</th>
+          <th scope="col">Match</th>
+          <th scope="col">Severity</th>
+          <th scope="col">Summary</th>
+        </tr>
+      </thead>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-004</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Switzerland vs Qatar</span>
+            <span class="mono date">2026-06-13</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Technical outage during the match meant the semi-automated 3D offside graphic was never broadcast</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-004</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>Broadcast-integrated AI offside system failed during live match at World Cup venue</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Offside decision made without public graphic confirmation; it drew criticism from fans and pundits</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>Outage was resolved quickly, per FIFA; VAR workflow unaffected. FIFA released still images about 4.5 hours later; the 3D graphic was never released</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>In my assessment, FIFA had no published protocol for a broadcast graphic outage during live matches</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.espn.com/soccer/story/_/id/49059323/fifa-blames-technical-outage-world-cup-var-controversy-qatar-switzerland" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-006</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">France vs Senegal</span>
+            <span class="mono date">2026-06-16</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+          <td class="col-summary" data-label="Summary">VAR recommended on-field review after Sadio Mane tackled Mbappe but referee maintained original no-penalty decision…</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-006</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>VAR penalty review system flagged incident but human referee overrode recommendation</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Penalty denied to France in group stage match despite VAR flagging the incident</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>Referee went to monitor but maintained original decision against VAR evidence</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>FIFA protocol allows referee to override VAR recommendation after on-field review</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.espn.com/soccer/match/_/gameId/760432/senegal-france" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-010</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Ghana vs England</span>
+            <span class="mono date">2026-06-23</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Ghana denied a penalty for Ezri Konsa&#x27;s 79th-minute challenge on Prince Adu; VAR did not intervene</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-010</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>VAR did not overturn the on-field no-penalty decision</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Penalty denied to Ghana in the group stage; Ghana still reached the round of 32</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>VAR reviewed incident and upheld no-penalty call without on-field review</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>FIFA protocol allows VAR to clear incidents without triggering on-field review</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.fifa.com/en/match-centre/match/17/285023/289273/400021506" rel="noopener">fifa.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49159828/ghana-england-2026-world-cup-penalty-carlos-queiroz" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-005</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Brazil vs Scotland</span>
+            <span class="mono date">2026-06-24</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--moderate"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">MODERATE</span><span class="chip__score" aria-label="severity 3 of 5">3/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Vinícius Júnior goal ruled out by VAR in the 22nd minute for a foul on Jack Hendry in the buildup</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-005</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>VAR foul review led to a goal being disallowed for a foul in the buildup. In my assessment, there is no clear objective measurement standard for such contact</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Goal disallowed in group stage; Brazil still won 3-0</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>The goal was disallowed by the video assistant referee for a foul on Hendry</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>In my assessment, there is no objective threshold for what constitutes a foul in VAR foul reviews</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/scotland-brazil-match-report-highlights" rel="noopener">fifa.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49169585/vinicius-junior-brazil-scotland-fifa-2026-world-cup-knockout" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-008</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Germany vs Ecuador</span>
+            <span class="mono date">2026-06-25</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Germany goal stood although Pavlović&#x27;s high boot seemingly caught Ecuador midfielder Pedro Vite&#x27;s head in the buildup…</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-008</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>VAR foul detection failed to flag dangerous play in buildup to Germany goal</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Goal stood despite possible head contact on Vite in the buildup; Ecuador still won 2-1 and advanced to the knockout stage</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>VAR checked and cleared the goal, judging that any contact did not meet the threshold for a foul</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>No on-field review was held for the possible head contact in the goal buildup</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.espn.com/soccer/story/_/id/49179704/ecuador-germany-fifa-world-cup-2026-knockout-stage-group-e" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-001</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Iran vs Egypt</span>
+            <span class="mono date">2026-06-26</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 5 of 5">5/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Iran substitute Shoja Khalilzadeh scored in the 93rd minute but the goal was ruled out for offside by VAR in stoppage… <span class="disputed">Disputed</span></td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-001</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>Semi-automated offside AI deployed in group stage match with direct qualification implications</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Goal disallowed in stoppage time; it would have put Iran second in the group. Iran were later eliminated on other results</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>VAR overturned the goal for offside after a factual review</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>FIFA VAR protocol followed. In my assessment, there is no formal appeal process for offside decisions</dd>
+              </div>
+              </dl>
+              <p class="dispute-note"><span class="sources__label">Disputed</span> ESPN&#x27;s VAR review judged this a correct factual intervention by VAR: the goalkeeper had advanced, leaving only one defender between Khalilzadeh and the goal line</p>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/egypt-ir-iran-match-report-highlights" rel="noopener">fifa.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49203568/algeria-austria-iran-2026-world-cup-draw-advance-eliminated" rel="noopener">espn.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49027532/world-cup-2026-var-review-red-card-penalty-handball-goal-line-technology" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-002</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Colombia vs Portugal</span>
+            <span class="mono date">2026-06-27</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Davinson Sánchez goal flagged offside by the assistant referee and confirmed by a semi-automated offside check showing…</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-002</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>Semi-automated offside detection applied to a very narrow call in a group-stage match with qualification implications</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Goal disallowed for offside by a toe, affecting match result and group standings</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>VAR officials accepted AI measurement without on-field review</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>FIFA protocol applied but no tolerance threshold exists for marginal calls</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.espn.com/soccer/match/_/gameId/760481/portugal-colombia" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-007</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">USA vs Bosnia and Herzegovina</span>
+            <span class="mono date">2026-07-01</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Folarin Balogun sent off in the 64th minute after a VAR review. FIFA suspended his one-match ban on probation</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-007</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>Automatic match suspension set aside by FIFA after President Trump asked FIFA to review the red card</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Suspension ban suspended by FIFA, allowing player to compete in knockout round</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>FIFA suspended the automatic match suspension on probation, citing Article 27 of its Disciplinary Code</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>FIFA suspended the automatic ban under Article 27 of its Disciplinary Code. In my assessment, FIFA has not published criteria for when Article 27 applies to automatic bans</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://media.fifa.com/en/tournaments/mens/fwc2026/news/statement-from-the-chairperson-of-the-fifa-disciplinary-committee-6-july-2026" rel="noopener">media.fifa.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49277378/usmnt-folarin-balogun-red-card-suspended-belgium" rel="noopener">espn.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49284889/uefa-fifa-folarin-balogun-red-card-ban-overturned-usmnt" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-009</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Belgium vs Senegal</span>
+            <span class="mono date">2026-07-01</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Belgium awarded a penalty in extra time of their round-of-32 match after a VAR check found Lamine Camara made contact…</td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-009</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>VAR review of a possible penalty during extra time of a knockout match</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Penalty awarded after a VAR check of about seven minutes; Belgium won 3-2 after extra time</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>The referee did not award a penalty in real time; VAR sent him to the pitch-side monitor and the decision was changed</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>Senegal were incensed, surrounding the pitchside monitor</dd>
+              </div>
+              </dl>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.espn.com/soccer/match/_/gameId/760493/senegal-belgium" rel="noopener">espn.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49238481/belgium-vs-senegal-live-world-cup-2026-updates-round-32-clash" rel="noopener">espn.com</a></li><li><a href="https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/belgium-senegal-review-highlights" rel="noopener">fifa.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-003</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Portugal vs Croatia</span>
+            <span class="mono date">2026-07-02</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 5 of 5">5/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Gvardiol stoppage-time equaliser disallowed after chip-in-ball technology detected Igor Matanovic touched the ball… <span class="disputed">Disputed</span></td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-003</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>Chip-in-ball sensor used to detect touch sequence in knockout match buildup</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Goal disallowed in stoppage time of knockout match, directly eliminating Croatia</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>VAR upheld the decision using Connected Ball Technology data; FIFA later stated the call was correct</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>FIFA laws require deliberate touch by defender to reset offside, officials ruled touch undeliberate</dd>
+              </div>
+              </dl>
+              <p class="dispute-note"><span class="sources__label">Disputed</span> FIFA stated the decision was correct (ball data showed Matanovic&#x27;s touch). ESPN&#x27;s VAR review said the outcome followed Law 11, because Veiga&#x27;s deflection was not a deliberate play and did not reset offside</p>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.espn.com/soccer/match/_/gameId/760496/croatia-portugal" rel="noopener">espn.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49256422/fifa-var-correctly-denied-croatia-equaliser-portugal" rel="noopener">espn.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49027532/world-cup-2026-var-review-red-card-penalty-handball-goal-line-technology" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+      <tbody class="incident">
+        <tr class="incident__row">
+          <td class="col-case" data-label="Case"><span class="mono">VAR-2026-011</span></td>
+          <td class="col-match" data-label="Match">
+            <span class="match">Mexico vs England</span>
+            <span class="mono date">2026-07-05</span>
+          </td>
+          <td class="col-sev" data-label="Severity"><span class="chip chip--high"><span class="chip__card" aria-hidden="true"></span><span class="chip__label">HIGH</span><span class="chip__score" aria-label="severity 4 of 5">4/5</span></span></td>
+          <td class="col-summary" data-label="Summary">Jarell Quansah sent off in the 54th minute after a VAR on-field review for a late challenge on Jesús Gallardo; banned… <span class="disputed">Disputed</span></td>
+        </tr>
+        <tr class="incident__detail">
+          <td colspan="4">
+            <details class="nist">
+              <summary>NIST AI RMF notes and sources<span class="visually-hidden"> for VAR-2026-011</span></summary>
+              <dl class="nist__list">
+              <div class="nist__item">
+                <dt class="nist__fn">MAP</dt>
+                <dd>VAR disciplinary review of a late challenge in a knockout match</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MEASURE</dt>
+                <dd>Player dismissed reducing England to 10 men directly affecting match dynamics</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">MANAGE</dt>
+                <dd>No decision on the field; VAR recommended an on-field review and the referee sent Quansah off</dd>
+              </div>
+              <div class="nist__item">
+                <dt class="nist__fn">GOVERN</dt>
+                <dd>VAR recommended an on-field review for possible serious foul play; ESPN&#x27;s review said the challenge met the red-card criteria of speed, intensity and high contact</dd>
+              </div>
+              </dl>
+              <p class="dispute-note"><span class="sources__label">Disputed</span> ESPN&#x27;s VAR review called it &#x27;a clear red card challenge by Quansah and a good use of VAR&#x27;: the challenge met the criteria of speed, intensity and high contact</p>
+              <div class="sources"><span class="sources__label">Sources</span><ul><li><a href="https://www.espn.com/soccer/story/_/id/49315827/england-jarell-quansah-suspended-two-world-cup-matches-mexico-red" rel="noopener">espn.com</a></li><li><a href="https://www.espn.com/soccer/story/_/id/49283462/world-cup-2026-var-review-quansahs-red-kanes-penalty-did-ref-get-right" rel="noopener">espn.com</a></li></ul></div>
+            </details>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <footer class="notes">
+    <p>Every incident is checked against FIFA or ESPN reporting; the sources are listed under each row.</p>
+    <p>Fan/researcher-led audit, not an official FIFA, NIST or CISA publication. Generated <span class="mono">2026-12-14</span> by <span class="mono">src/report.py</span>.</p>
+  </footer>
+</body>
+</html>
