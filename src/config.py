@@ -30,3 +30,12 @@ VAR_ERRORS_COLUMNS = [
     "countermeasure_technical",
     "countermeasure_policy",
 ]
+
+# Optional columns: filled in when an incident is linked and fact-checked,
+# not required when a new incident is first appended.
+VAR_ERRORS_OPTIONAL_COLUMNS = [
+    "match_ref",          # numeric match_id from matches_cleaned.csv
+    "source_url",         # space-separated FIFA/ESPN URLs backing the row
+    "disputed",           # "Yes" if sources judged the call correct
+    "verification_note",  # why it is disputed / what sources say
+]

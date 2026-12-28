@@ -9,7 +9,7 @@ post-match officiating reports (see src.data_collection.add_manual_var_incident)
 
 import pandas as pd
 
-from src.config import VAR_ERRORS_COLUMNS, VAR_ERRORS_CSV
+from src.config import VAR_ERRORS_COLUMNS, VAR_ERRORS_CSV, VAR_ERRORS_OPTIONAL_COLUMNS
 
 # Controlled vocabulary for failure_type. Not enforced strictly (officiating
 # incidents don't always fit neatly), but used as a reference when classifying.
@@ -53,14 +53,15 @@ def validate_incident(incident: dict) -> list[str]:
 def append_var_incident(incident: dict) -> pd.DataFrame:
     """Validates and appends one incident row to data/cleaned/var_errors.csv.
 
-    Any column from VAR_ERRORS_COLUMNS not supplied is left blank.
+    Any column from VAR_ERRORS_COLUMNS or VAR_ERRORS_OPTIONAL_COLUMNS not
+    supplied is left blank.
     """
     warnings = validate_incident(incident)
     if warnings:
         raise ValueError("Incident failed validation: " + "; ".join(warnings))
 
     df = load_var_errors()
-    row = {col: incident.get(col, "") for col in VAR_ERRORS_COLUMNS}
+    row = {col: incident.get(col, "") for col in VAR_ERRORS_COLUMNS + VAR_ERRORS_OPTIONAL_COLUMNS}
     df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
     df.to_csv(VAR_ERRORS_CSV, index=False)
     return df

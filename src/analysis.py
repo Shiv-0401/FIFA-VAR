@@ -41,16 +41,19 @@ def severity_by_match(df: pd.DataFrame | None = None) -> pd.Series:
 
 
 def with_venue(df: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Joins var_errors.csv against data/cleaned/matches_cleaned.csv (produced by
-    src.data_cleaning) on match_id, to attach a venue column. If that file
-    hasn't been generated yet, returns df unchanged (no venue column).
+    """Attaches a venue column by joining var_errors.csv's match_ref (the
+    numeric football-data.org match_id) to data/cleaned/matches_cleaned.csv.
+    Incidents without a match_ref get no venue. If the matches file hasn't been
+    generated yet, returns df unchanged (no venue column).
     """
     df = df if df is not None else load_var_errors()
     matches_path = DATA_CLEANED_DIR / "matches_cleaned.csv"
-    if not matches_path.exists():
+    if not matches_path.exists() or "match_ref" not in df.columns:
         return df
-    matches = pd.read_csv(matches_path)[["match_id", "venue"]]
-    return df.merge(matches, on="match_id", how="left")
+    matches = pd.read_csv(matches_path)[["match_id", "venue"]].rename(columns={"match_id": "match_ref"})
+    matches["match_ref"] = matches["match_ref"].astype("Int64")
+    df = df.drop(columns="venue", errors="ignore").assign(match_ref=df["match_ref"].astype("Int64"))
+    return df.merge(matches, on="match_ref", how="left")
 
 
 def _flag_group(df: pd.DataFrame, group_col: str, z_threshold: float) -> pd.DataFrame:
@@ -77,7 +80,9 @@ def flag_bias_patterns(df: pd.DataFrame | None = None, z_threshold: float = 1.5)
     counts here are small-sample and self-reported, so flags should be read as
     "worth investigating" rather than "confirmed disparity".
     """
-    df = with_venue(df) if df is None else df
+    df = df if df is not None else load_var_errors()
+    if "venue" not in df.columns:
+        df = with_venue(df)
     exploded = _explode_teams(df)
 
     by_team = _flag_group(exploded, "team", z_threshold)
